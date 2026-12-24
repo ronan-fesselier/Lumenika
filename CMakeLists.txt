@@ -62,8 +62,14 @@ if(NOT DEFINED BUILD_SHARED_LIBS)
 endif()
 
 option(LUMENIKA_BUILD_TESTS        "Build unit tests"                  OFF)
+option(LUMENIKA_BUILD_SAMPLES      "Build sample executables"          OFF)
 option(LUMENIKA_WARNINGS           "Enable strict compiler warnings"   OFF)
 option(LUMENIKA_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
+
+if(WIN32 AND LUMENIKA_BUILD_SAMPLES AND NOT BUILD_SHARED_LIBS)
+    message(STATUS "lumenika: forcing BUILD_SHARED_LIBS ON (lumenika-samples-common is always SHARED on Windows)")
+    set(BUILD_SHARED_LIBS ON)
+endif()
 
 #----------------------------------------------
 # CMake modules configuration
@@ -87,4 +93,12 @@ include(LumenikaGlExport)
 if(LUMENIKA_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
+endif()
+
+#----------------------------------------------
+# Samples
+#----------------------------------------------
+
+if(LUMENIKA_BUILD_SAMPLES)
+    add_subdirectory(samples)
 endif()

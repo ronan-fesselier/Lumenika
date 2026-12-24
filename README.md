@@ -20,14 +20,16 @@ It exposes the OpenGL 1.0-4.6 API through a typed C++ interface, with no runtime
 | Option                        | Default | Description                       |
 | ----------------------------- | ------- | --------------------------------- |
 | `LUMENIKA_BUILD_TESTS`        | `OFF`   | Build unit tests                  |
+| `LUMENIKA_BUILD_SAMPLES`      | `OFF`   | Build sample executables          |
 | `LUMENIKA_WARNINGS`           | `OFF`   | Enable strict compiler warnings   |
 | `LUMENIKA_WARNINGS_AS_ERRORS` | `OFF`   | Treat compiler warnings as errors |
 
+Example - build everything in debug:
 ```bash
 git clone https://github.com/ronan-fesselier/lumenika.git
 cd lumenika
 
-cmake -B build -S .
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -DLUMENIKA_BUILD_TESTS=ON -DLUMENIKA_BUILD_SAMPLES=ON
 cmake --build build
 ```
 
@@ -58,6 +60,7 @@ lumenika/
 │           ├── Functions.h       # Full OpenGL 1.0-4.6 C++ wrapper
 │           ├── GlDefinitions.h   # All GL constants
 │           └── GlTypes.h         # Core GL type aliases (GLuint, GLfloat, etc.), GLsync and GLDEBUGPROC
+├── samples/                      # Sample applications and shared sample framework
 ├── src/                          # Implementation
 └── tests/                        # Unit tests
 ```
