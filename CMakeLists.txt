@@ -61,6 +61,7 @@ if(NOT DEFINED BUILD_SHARED_LIBS)
     set(BUILD_SHARED_LIBS OFF)
 endif()
 
+option(LUMENIKA_BUILD_TESTS        "Build unit tests"                  OFF)
 option(LUMENIKA_WARNINGS           "Enable strict compiler warnings"   OFF)
 option(LUMENIKA_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 
@@ -78,3 +79,12 @@ include(LumenikaGlThirdParty)
 include(LumenikaGlSources)
 include(LumenikaGlTarget)
 include(LumenikaGlExport)
+
+#----------------------------------------------
+# Tests
+#----------------------------------------------
+
+if(LUMENIKA_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()

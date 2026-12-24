@@ -19,6 +19,7 @@ It exposes the OpenGL 1.0-4.6 API through a typed C++ interface, with no runtime
 
 | Option                        | Default | Description                       |
 | ----------------------------- | ------- | --------------------------------- |
+| `LUMENIKA_BUILD_TESTS`        | `OFF`   | Build unit tests                  |
 | `LUMENIKA_WARNINGS`           | `OFF`   | Enable strict compiler warnings   |
 | `LUMENIKA_WARNINGS_AS_ERRORS` | `OFF`   | Treat compiler warnings as errors |
 
@@ -28,6 +29,14 @@ cd lumenika
 
 cmake -B build -S .
 cmake --build build
+```
+
+### Running Tests
+
+```bash
+cmake -B build -S . -DLUMENIKA_BUILD_TESTS=ON
+cmake --build build
+ctest --test-dir build
 ```
 
 ## Public API entry points
@@ -49,7 +58,8 @@ lumenika/
 │           ├── Functions.h       # Full OpenGL 1.0-4.6 C++ wrapper
 │           ├── GlDefinitions.h   # All GL constants
 │           └── GlTypes.h         # Core GL type aliases (GLuint, GLfloat, etc.), GLsync and GLDEBUGPROC
-└── src/                          # Implementation
+├── src/                          # Implementation
+└── tests/                        # Unit tests
 ```
 
 ## Changelog
@@ -59,3 +69,7 @@ See [CHANGELOG.md](CHANGELOG.md) for a history of changes to this project.
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Development dependencies licenses
+
+- **[doctest](https://github.com/doctest/doctest)**: Testing framework (MIT License) - Development only
