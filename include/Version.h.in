@@ -1,0 +1,35 @@
+/**
+ * @file Version.h
+ * @brief Generated version information for Lumenika
+ * @details This file is generated from Version.h.in by CMake configure_file()
+ *          Do not edit the generated Version.h directly
+ */
+
+#pragma once
+
+// clang-format off
+#ifndef LUMENIKA_VERSION_MAJOR
+#define LUMENIKA_VERSION_MAJOR @LUMENIKA_VERSION_MAJOR@
+#endif
+#ifndef LUMENIKA_VERSION_MINOR
+#define LUMENIKA_VERSION_MINOR @LUMENIKA_VERSION_MINOR@
+#endif
+#ifndef LUMENIKA_VERSION_PATCH
+#define LUMENIKA_VERSION_PATCH @LUMENIKA_VERSION_PATCH@
+#endif
+#ifndef LUMENIKA_VERSION_STRING
+#define LUMENIKA_VERSION_STRING "@LUMENIKA_VERSION@"
+#endif
+// clang-format on
+
+namespace lmnk
+{
+    /**
+     * @brief Return the Lumenika library version as a string
+     * @return Version string, matching LUMENIKA_VERSION_STRING
+     */
+    [[nodiscard]] inline constexpr const char* version() noexcept
+    {
+        return LUMENIKA_VERSION_STRING;
+    }
+} // namespace lmnk

@@ -2,7 +2,8 @@
 
 [![GitHub](https://img.shields.io/github/license/ronan-fesselier/lumenika?style=flat-square)](LICENSE)
 
-A lightweight, C++20 OpenGL graphics library.
+A lightweight C++20 OpenGL wrapper for Linux/X11 (GLX) and Windows (WGL).
+It exposes the OpenGL 1.0-4.6 API through a typed C++ interface, with no runtime dependencies beyond the system OpenGL and windowing libraries.
 
 ## Installation
 
@@ -10,6 +11,7 @@ A lightweight, C++20 OpenGL graphics library.
 
 - **CMake** 3.25 or later
 - **C++20 compiler**
+- **OpenGL** driver (Linux/X11 or Windows/WGL). The function table loads whichever version is actually available, from 1.0 up to 4.6
 
 ### Build from Source
 
@@ -26,6 +28,28 @@ cd lumenika
 
 cmake -B build -S .
 cmake --build build
+```
+
+## Public API entry points
+
+- `include/lumenika/Lumenika.h` (umbrella header)
+- `include/lumenika/gl/Gl.h` (core OpenGL API)
+
+## Project Structure
+
+```
+lumenika/
+├── include/lumenika/
+│   ├── Lumenika.h                # Public umbrella header
+│   └── gl/
+│       ├── Gl.h                  # Core OpenGL API entry point
+│       └── core/
+│           ├── functions/        # Per-version function classes (Functions_1_0.h-Functions_4_6.h)
+│           ├── Context.h         # Per-thread GL function table initialization
+│           ├── Functions.h       # Full OpenGL 1.0-4.6 C++ wrapper
+│           ├── GlDefinitions.h   # All GL constants
+│           └── GlTypes.h         # Core GL type aliases (GLuint, GLfloat, etc.), GLsync and GLDEBUGPROC
+└── src/                          # Implementation
 ```
 
 ## Changelog

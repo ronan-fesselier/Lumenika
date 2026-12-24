@@ -1,0 +1,11 @@
+#pragma once
+
+/**
+ * \file Gl.h
+ * \brief Umbrella header for the lmnk::gl core GL API.
+ *
+ * Include this single header to access the full lmnk::gl public API.
+ */
+
+#include "core/Context.h"
+#include "core/GlDefinitions.h"

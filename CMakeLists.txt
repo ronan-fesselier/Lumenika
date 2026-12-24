@@ -43,8 +43,23 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 #----------------------------------------------
+# C++ standard guard
+#----------------------------------------------
+
+if(CMAKE_CXX_STANDARD AND CMAKE_CXX_STANDARD LESS 20)
+    message(FATAL_ERROR
+        "Lumenika requires at least C++20. "
+        "CMAKE_CXX_STANDARD is set to ${CMAKE_CXX_STANDARD}."
+    )
+endif()
+
+#----------------------------------------------
 # Build options
 #----------------------------------------------
+
+if(NOT DEFINED BUILD_SHARED_LIBS)
+    set(BUILD_SHARED_LIBS OFF)
+endif()
 
 option(LUMENIKA_WARNINGS           "Enable strict compiler warnings"   OFF)
 option(LUMENIKA_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
@@ -57,8 +72,9 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 include(LumenikaWarnings)
 
-#----------------------------------------------
-# Sources
-#----------------------------------------------
+include(LumenikaVersion)
 
-add_subdirectory(src)
+include(LumenikaGlThirdParty)
+include(LumenikaGlSources)
+include(LumenikaGlTarget)
+include(LumenikaGlExport)

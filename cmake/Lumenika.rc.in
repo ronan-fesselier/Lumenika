@@ -1,0 +1,29 @@
+#include <winver.h>
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     @LUMENIKA_VERSION_MAJOR@,@LUMENIKA_VERSION_MINOR@,@LUMENIKA_VERSION_PATCH@,0
+PRODUCTVERSION  @LUMENIKA_VERSION_MAJOR@,@LUMENIKA_VERSION_MINOR@,@LUMENIKA_VERSION_PATCH@,0
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+FILEFLAGS       0x0L
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_DLL
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "FileDescription",  "@LUMENIKA_RC_FILE_DESCRIPTION@"
+            VALUE "FileVersion",      "@LUMENIKA_VERSION@"
+            VALUE "InternalName",     "@LUMENIKA_RC_INTERNAL_NAME@"
+            VALUE "LegalCopyright",   "Copyright (c) 2026 Ronan Fesselier. MIT License."
+            VALUE "OriginalFilename", "@LUMENIKA_RC_ORIGINAL_FILENAME@"
+            VALUE "ProductName",      "Lumenika"
+            VALUE "ProductVersion",   "@LUMENIKA_VERSION@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

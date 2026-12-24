@@ -80,6 +80,9 @@ vcpkg_installed/
 lcov.info
 coverage/
 
+# Dependencies
+**/3rdParty/*
+
 # Temporary files
 TMP
 *.tmp
