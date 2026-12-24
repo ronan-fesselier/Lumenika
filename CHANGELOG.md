@@ -16,6 +16,10 @@
 - `Functions`: custom OpenGL function loader and typed wrappers for OpenGL 1.0-4.6
 - `Context`: thread-local class with GL function table initialization in `initialize()`
 
+#### Tests
+
+- `gl/core/tests_Functions`: verifies GL binding mappings and wrapper-to-pointer consistency
+
 ### Changed
 
 - NIL
