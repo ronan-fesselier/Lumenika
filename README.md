@@ -46,6 +46,7 @@ ctest --test-dir build
 ## Public API entry points
 
 - `include/lumenika/Lumenika.h` (umbrella header)
+- `include/lumenika/gfx/Gfx.h` (higher-level graphics helpers)
 - `include/lumenika/gl/Gl.h` (core OpenGL API)
 
 ## Project Structure
@@ -54,6 +55,9 @@ ctest --test-dir build
 lumenika/
 ├── include/lumenika/
 │   ├── Lumenika.h                # Public umbrella header
+│   ├── gfx/
+│   │   ├── Gfx.h                 # Higher-level graphics API entry point
+│   │   └── shaders/              # Uniform helpers
 │   └── gl/
 │       ├── Gl.h                  # Core OpenGL API entry point
 │       └── core/

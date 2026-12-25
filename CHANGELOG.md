@@ -4,6 +4,12 @@
 
 ### Added
 
+#### Gfx
+
+##### shaders
+
+- `Uniforms`: typed helper aliases for scalar/vector/matrix uniform values, plus `Uniform` variant over all supported types
+
 #### OpenGL
 
 - `lumenika::gl` CMake target, static by default or shared with `BUILD_SHARED_LIBS=ON`

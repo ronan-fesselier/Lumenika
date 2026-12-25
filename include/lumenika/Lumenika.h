@@ -9,4 +9,5 @@
 
 #include <Version.h>
 
+#include "gfx/Gfx.h"
 #include "gl/Gl.h"
