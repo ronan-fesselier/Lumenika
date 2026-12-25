@@ -23,11 +23,13 @@
 - `Context`: thread-local class with GL function table initialization in `initialize()`
 - `Buffer`: RAII wrapper for OpenGL buffer objects (bind/upload/subrange/indexed binding)
 - `Texture2D`: RAII wrapper for 2D texture allocation/upload and sampling parameters
+- `ShaderProgram`: RAII wrapper for shader compile/link/bind and uniform updates
 
 #### Tests
 
 - `gl/core/tests_Functions`: verifies GL binding mappings and wrapper-to-pointer consistency
 - `gl/core/tests_Texture2D`: validates format rejection and allocate guard conditions
+- `gl/core/tests_ShaderProgram`: validates pipeline validation rules and file-loading error paths
 
 #### Samples
 
