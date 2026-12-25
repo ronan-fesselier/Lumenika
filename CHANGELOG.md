@@ -6,6 +6,10 @@
 
 #### Gfx
 
+##### buffers
+
+- `VertexLayout`: descriptor for vertex attribute formats and stride/offset metadata
+
 ##### shaders
 
 - `Uniforms`: typed helper aliases for scalar/vector/matrix uniform values, plus `Uniform` variant over all supported types
@@ -26,6 +30,8 @@
 - `ShaderProgram`: RAII wrapper for shader compile/link/bind and uniform updates
 
 #### Tests
+
+- `gfx/buffers/tests_VertexLayout`: validates component count/size/integer classification and attribute offset packing
 
 - `gl/core/tests_Functions`: verifies GL binding mappings and wrapper-to-pointer consistency
 - `gl/core/tests_Texture2D`: validates format rejection and allocate guard conditions

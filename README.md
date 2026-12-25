@@ -57,6 +57,7 @@ lumenika/
 │   ├── Lumenika.h                # Public umbrella header
 │   ├── gfx/
 │   │   ├── Gfx.h                 # Higher-level graphics API entry point
+│   │   ├── buffers/              # Vertex layout descriptors
 │   │   └── shaders/              # Uniform helpers
 │   └── gl/
 │       ├── Gl.h                  # Core OpenGL API entry point

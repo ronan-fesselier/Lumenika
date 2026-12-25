@@ -7,4 +7,6 @@
  * Include this single header to access the full lmnk::gfx public API.
  */
 
+#include "buffers/VertexLayout.h"
+
 #include "shaders/Uniforms.h"
