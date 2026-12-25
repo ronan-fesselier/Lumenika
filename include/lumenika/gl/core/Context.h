@@ -72,6 +72,16 @@ namespace lmnk::gl
             return m_major > major || (m_major == major && m_minor >= minor);
         }
 
+        /**
+         * \brief Returns the maximum number of texture image units available to fragment shaders.
+         */
+        [[nodiscard]] int maxTextureImageUnits() const noexcept { return m_maxTextureImageUnits; }
+
+        /**
+         * \brief Returns the maximum number of texture image units available across all shader stages combined.
+         */
+        [[nodiscard]] int maxCombinedTextureImageUnits() const noexcept { return m_maxCombinedTextureImageUnits; }
+
     private:
         static thread_local Context s_instance;
 
@@ -81,5 +91,8 @@ namespace lmnk::gl
 
         int m_major = 0;
         int m_minor = 0;
+
+        int m_maxTextureImageUnits = 16;
+        int m_maxCombinedTextureImageUnits = 48;
     };
 } // namespace lmnk::gl

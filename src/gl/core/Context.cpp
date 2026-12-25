@@ -31,6 +31,28 @@ namespace lmnk::gl
             minor = static_cast<int>(parsedMinor);
             return true;
         }
+
+        void queryLimit(const Functions& f, GLenum pname, int& out, int fallback, const char* pnameStr)
+        {
+            while (f.glGetError() != GL_NO_ERROR)
+            {
+            }
+
+            f.glGetIntegerv(pname, &out);
+
+            const GLenum err = f.glGetError();
+            if (err != GL_NO_ERROR || out <= 0)
+            {
+                std::fprintf(
+                    stderr,
+                    "[lumenika::gl] WARNING: Context::initialize(): failed to query %s (error 0x%04X), falling "
+                    "back to %d\n",
+                    pnameStr,
+                    static_cast<unsigned>(err),
+                    fallback);
+                out = fallback;
+            }
+        }
     } // namespace
 
     bool Context::initialize()
@@ -56,6 +78,19 @@ namespace lmnk::gl
         }
 
         s_instance.m_initialized = s_instance.m_functions.initialize();
+        if (s_instance.m_initialized)
+        {
+            const auto& f = s_instance.m_functions;
+
+            queryLimit(
+                f, GL_MAX_TEXTURE_IMAGE_UNITS, s_instance.m_maxTextureImageUnits, 16, "GL_MAX_TEXTURE_IMAGE_UNITS");
+            queryLimit(
+                f,
+                GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS,
+                s_instance.m_maxCombinedTextureImageUnits,
+                48,
+                "GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS");
+        }
 
         return s_instance.m_initialized;
     }
