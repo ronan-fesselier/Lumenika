@@ -30,6 +30,13 @@
 - `ShaderProgram`: RAII wrapper for shader compile/link/bind and uniform updates
 - `VertexArray`: RAII wrapper for OpenGL vertex array objects
 
+#### Math
+
+- `lumenika::math` interface target
+
+- `Mat4`: helpers for 4x4 matrix transforms, projection, view, and multiplication
+- `Vec3`: helpers for length, dot/cross products, normalization, and subtraction
+
 #### Tests
 
 - `gfx/buffers/tests_VertexLayout`: validates component count/size/integer classification and attribute offset packing
@@ -37,6 +44,9 @@
 - `gl/core/tests_Functions`: verifies GL binding mappings and wrapper-to-pointer consistency
 - `gl/core/tests_Texture2D`: validates format rejection and allocate guard conditions
 - `gl/core/tests_ShaderProgram`: validates pipeline validation rules and file-loading error paths
+
+- `math/tests_Mat4`: validates matrix identity/transform/projection/view helpers and matrix multiplication behavior
+- `math/tests_Vec3`: validates length, dot/cross, normalization, and vector subtraction helpers
 
 #### Samples
 

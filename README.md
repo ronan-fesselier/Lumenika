@@ -48,6 +48,7 @@ ctest --test-dir build
 - `include/lumenika/Lumenika.h` (umbrella header)
 - `include/lumenika/gfx/Gfx.h` (higher-level graphics helpers)
 - `include/lumenika/gl/Gl.h` (core OpenGL API)
+- `include/lumenika/math/Math.h` (vector and matrix math helpers)
 
 ## Project Structure
 
@@ -59,17 +60,21 @@ lumenika/
 │   │   ├── Gfx.h                 # Higher-level graphics API entry point
 │   │   ├── buffers/              # Vertex layout descriptors
 │   │   └── shaders/              # Uniform helpers
-│   └── gl/
-│       ├── Gl.h                  # Core OpenGL API entry point
-│       └── core/
-│           ├── buffers/          # Buffer wrappers
-│           ├── functions/        # Per-version function classes (Functions_1_0.h-Functions_4_6.h)
-│           ├── shaders/          # Shader program wrapper
-│           ├── textures/         # Texture wrappers
-│           ├── Context.h         # Per-thread GL function table initialization
-│           ├── Functions.h       # Full OpenGL 1.0-4.6 C++ wrapper
-│           ├── GlDefinitions.h   # All GL constants
-│           └── GlTypes.h         # Core GL type aliases (GLuint, GLfloat, etc.), GLsync and GLDEBUGPROC
+│   ├── gl/
+│   │   ├── Gl.h                  # Core OpenGL API entry point
+│   │   └── core/
+│   │       ├── buffers/          # Buffer wrappers
+│   │       ├── functions/        # Per-version function classes (Functions_1_0.h-Functions_4_6.h)
+│   │       ├── shaders/          # Shader program wrapper
+│   │       ├── textures/         # Texture wrappers
+│   │       ├── Context.h         # Per-thread GL function table initialization
+│   │       ├── Functions.h       # Full OpenGL 1.0-4.6 C++ wrapper
+│   │       ├── GlDefinitions.h   # All GL constants
+│   │       └── GlTypes.h         # Core GL type aliases (GLuint, GLfloat, etc.), GLsync and GLDEBUGPROC
+│   └── math/
+│       ├── Math.h                # Math umbrella header
+│       ├── Mat4.h                # 4x4 matrix transforms, projection, view, multiplication
+│       └── Vec3.h                # 3D vector arithmetic helpers
 ├── samples/                      # Sample applications and shared sample framework
 ├── src/                          # Implementation
 └── tests/                        # Unit tests

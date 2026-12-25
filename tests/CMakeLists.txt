@@ -35,3 +35,4 @@ include(doctest)
 
 add_subdirectory(gfx)
 add_subdirectory(gl)
+add_subdirectory(math)

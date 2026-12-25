@@ -86,6 +86,8 @@ include(LumenikaGlSources)
 include(LumenikaGlTarget)
 include(LumenikaGlExport)
 
+include(LumenikaMathTarget)
+
 #----------------------------------------------
 # Tests
 #----------------------------------------------
