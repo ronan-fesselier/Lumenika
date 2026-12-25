@@ -82,6 +82,11 @@ namespace lmnk::gl
          */
         [[nodiscard]] int maxCombinedTextureImageUnits() const noexcept { return m_maxCombinedTextureImageUnits; }
 
+        /**
+         * \brief Returns the maximum number of vertex attribute locations.
+         */
+        [[nodiscard]] int maxVertexAttribs() const noexcept { return m_maxVertexAttribs; }
+
     private:
         static thread_local Context s_instance;
 
@@ -94,5 +99,6 @@ namespace lmnk::gl
 
         int m_maxTextureImageUnits = 16;
         int m_maxCombinedTextureImageUnits = 48;
+        int m_maxVertexAttribs = 16;
     };
 } // namespace lmnk::gl

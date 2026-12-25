@@ -90,6 +90,7 @@ namespace lmnk::gl
                 s_instance.m_maxCombinedTextureImageUnits,
                 48,
                 "GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS");
+            queryLimit(f, GL_MAX_VERTEX_ATTRIBS, s_instance.m_maxVertexAttribs, 16, "GL_MAX_VERTEX_ATTRIBS");
         }
 
         return s_instance.m_initialized;
