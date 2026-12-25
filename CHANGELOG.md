@@ -55,8 +55,13 @@
 - `lumenika-resourcegen`: CLI tool that converts binary files into C++ `uint8_t[]` arrays with name and size metadata
 - `lmnk::samples::resources::EmbeddedResource`: lightweight runtime view (`name`, `data`, `size`) with `str()`, `bytes()`, `empty()`, and templated `find()`
 - `lumenika_embed_resources()`: CMake helper that embeds resource directories and auto-generates typed `.h`/`.cpp` registries
+- `lumenika_download_assets()`: CMake helper that downloads and hash-verifies sample asset files on demand
+
+- `lmnk::samples::Clock`: steady-clock helper for per-frame delta time and total elapsed time
+- `lmnk::samples::loadEmbeddedTexture()`: decodes an embedded image resource via stb_image into a `gl::Texture2D`
 
 - `basic/hello-triangle`: colored triangle demo
+- `basic/textured-cube`: textured rotating cube with embedded resources
 
 ### Changed
 

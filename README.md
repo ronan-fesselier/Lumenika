@@ -94,6 +94,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## Third-party sample dependencies
 
 - [stb_image](https://github.com/nothings/stb) by Sean Barrett and contributors (MIT)
+- [LearnOpenGL](https://github.com/JoeyDeVries/LearnOpenGL) resources by Joey de Vries (MIT)
 
 ## Development dependencies licenses
 

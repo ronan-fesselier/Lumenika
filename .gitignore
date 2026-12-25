@@ -83,6 +83,9 @@ coverage/
 # Dependencies
 **/3rdParty/*
 
+# Downloaded assets
+samples/app/resources
+
 # Temporary files
 TMP
 *.tmp
