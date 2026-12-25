@@ -1,6 +1,8 @@
 # Lumenika
 
 [![GitHub](https://img.shields.io/github/license/ronan-fesselier/lumenika?style=flat-square)](LICENSE)
+[![Build and Test](https://img.shields.io/github/actions/workflow/status/ronan-fesselier/lumenika/build-and-test.yml?branch=main&label=build%20and%20test&style=flat-square)](https://github.com/ronan-fesselier/lumenika/actions/workflows/build-and-test.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/ronan-fesselier/lumenika/codeql.yml?branch=main&label=codeql&style=flat-square)](https://github.com/ronan-fesselier/lumenika/actions/workflows/codeql.yml)
 
 A lightweight C++20 OpenGL wrapper for Linux/X11 (GLX) and Windows (WGL).
 It exposes the OpenGL 1.0-4.6 API through a typed C++ interface, with no runtime dependencies beyond the system OpenGL and windowing libraries.
