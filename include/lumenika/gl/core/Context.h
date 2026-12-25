@@ -7,6 +7,8 @@
 
 #include "Functions.h"
 
+#include <string>
+
 namespace lmnk::gl
 {
     /**
@@ -73,6 +75,21 @@ namespace lmnk::gl
         }
 
         /**
+         * \brief Returns the GL_VENDOR string reported by the driver.
+         */
+        [[nodiscard]] const std::string& vendor() const noexcept { return m_vendor; }
+
+        /**
+         * \brief Returns the GL_RENDERER string reported by the driver.
+         */
+        [[nodiscard]] const std::string& renderer() const noexcept { return m_renderer; }
+
+        /**
+         * \brief Returns the raw GL_VERSION string reported by the driver.
+         */
+        [[nodiscard]] const std::string& versionString() const noexcept { return m_versionString; }
+
+        /**
          * \brief Returns the maximum number of color attachments supported by a framebuffer.
          */
         [[nodiscard]] int maxColorAttachments() const noexcept { return m_maxColorAttachments; }
@@ -101,6 +118,10 @@ namespace lmnk::gl
 
         int m_major = 0;
         int m_minor = 0;
+
+        std::string m_vendor;
+        std::string m_renderer;
+        std::string m_versionString;
 
         int m_maxColorAttachments = 8;
         int m_maxTextureImageUnits = 16;

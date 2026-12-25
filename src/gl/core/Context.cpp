@@ -72,6 +72,7 @@ namespace lmnk::gl
                 versionStr ? reinterpret_cast<const char*>(versionStr) : "<null>");
             return false;
         }
+        s_instance.m_versionString = reinterpret_cast<const char*>(versionStr);
 
         while (::glGetError() != GL_NO_ERROR)
         {
@@ -81,6 +82,12 @@ namespace lmnk::gl
         if (s_instance.m_initialized)
         {
             const auto& f = s_instance.m_functions;
+
+            const GLubyte* vendorStr = f.glGetString(GL_VENDOR);
+            s_instance.m_vendor = vendorStr ? reinterpret_cast<const char*>(vendorStr) : "";
+
+            const GLubyte* rendererStr = f.glGetString(GL_RENDERER);
+            s_instance.m_renderer = rendererStr ? reinterpret_cast<const char*>(rendererStr) : "";
 
             queryLimit(f, GL_MAX_COLOR_ATTACHMENTS, s_instance.m_maxColorAttachments, 8, "GL_MAX_COLOR_ATTACHMENTS");
             queryLimit(
