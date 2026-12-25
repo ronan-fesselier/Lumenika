@@ -5,6 +5,7 @@
 set(LUMENIKA_GL_CORE_SOURCES
     # Buffers
     src/gl/core/buffers/Buffer.cpp
+    src/gl/core/buffers/VertexArray.cpp
 
     # Functions
     $<$<PLATFORM_ID:Linux>:src/gl/core/functions/loader/X11FunctionLoader.cpp>

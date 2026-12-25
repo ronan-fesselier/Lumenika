@@ -28,6 +28,7 @@
 - `Buffer`: RAII wrapper for OpenGL buffer objects (bind/upload/subrange/indexed binding)
 - `Texture2D`: RAII wrapper for 2D texture allocation/upload and sampling parameters
 - `ShaderProgram`: RAII wrapper for shader compile/link/bind and uniform updates
+- `VertexArray`: RAII wrapper for OpenGL vertex array objects
 
 #### Tests
 
