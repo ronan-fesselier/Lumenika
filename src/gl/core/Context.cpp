@@ -82,6 +82,7 @@ namespace lmnk::gl
         {
             const auto& f = s_instance.m_functions;
 
+            queryLimit(f, GL_MAX_COLOR_ATTACHMENTS, s_instance.m_maxColorAttachments, 8, "GL_MAX_COLOR_ATTACHMENTS");
             queryLimit(
                 f, GL_MAX_TEXTURE_IMAGE_UNITS, s_instance.m_maxTextureImageUnits, 16, "GL_MAX_TEXTURE_IMAGE_UNITS");
             queryLimit(
