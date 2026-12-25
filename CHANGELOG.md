@@ -52,6 +52,10 @@
 
 - `lumenika::samples::common` shared library: sample framework with X11/GLX and Win32/WGL backends
 
+- `lumenika-resourcegen`: CLI tool that converts binary files into C++ `uint8_t[]` arrays with name and size metadata
+- `lmnk::samples::resources::EmbeddedResource`: lightweight runtime view (`name`, `data`, `size`) with `str()`, `bytes()`, `empty()`, and templated `find()`
+- `lumenika_embed_resources()`: CMake helper that embeds resource directories and auto-generates typed `.h`/`.cpp` registries
+
 - `basic/hello-triangle`: colored triangle demo
 
 ### Changed

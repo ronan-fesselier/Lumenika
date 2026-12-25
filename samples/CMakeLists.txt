@@ -2,6 +2,8 @@
 # Lumenika - Samples
 #==============================================================================
 
+include(LumenikaEmbeddedResource)
+
 if(UNIX AND NOT APPLE)
     set(LUMENIKA_SAMPLES_APP_SRC ${CMAKE_CURRENT_SOURCE_DIR}/app/src/App_x11.cpp)
 elseif(WIN32)

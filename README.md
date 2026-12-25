@@ -75,7 +75,10 @@ lumenika/
 │       ├── Math.h                # Math umbrella header
 │       ├── Mat4.h                # 4x4 matrix transforms, projection, view, multiplication
 │       └── Vec3.h                # 3D vector arithmetic helpers
-├── samples/                      # Sample applications and shared sample framework
+├── samples/
+│   ├── app/                      # Shared sample framework (X11/GLX and Win32/WGL window + context setup)
+│   ├── basic/                    # Basic sample applications
+│   └── embedded-resource/        # EmbeddedResource.h and the lumenika-resourcegen CLI tool
 ├── src/                          # Implementation
 └── tests/                        # Unit tests
 ```
