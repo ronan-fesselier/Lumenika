@@ -91,6 +91,10 @@ See [CHANGELOG.md](CHANGELOG.md) for a history of changes to this project.
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
+## Third-party sample dependencies
+
+- [stb_image](https://github.com/nothings/stb) by Sean Barrett and contributors (MIT)
+
 ## Development dependencies licenses
 
 - **[doctest](https://github.com/doctest/doctest)**: Testing framework (MIT License) - Development only
