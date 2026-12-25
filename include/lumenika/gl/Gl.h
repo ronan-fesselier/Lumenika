@@ -7,5 +7,6 @@
  * Include this single header to access the full lmnk::gl public API.
  */
 
+#include "core/buffers/Buffer.h"
 #include "core/Context.h"
 #include "core/GlDefinitions.h"
