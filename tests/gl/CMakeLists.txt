@@ -35,6 +35,7 @@ foreach(source IN LISTS LUMENIKA_GL_CORE_TESTS_SOURCES)
     target_link_libraries(${target}
         PRIVATE
             $<IF:$<TARGET_EXISTS:doctest::doctest_with_main>,doctest::doctest_with_main,doctest::doctest>
+            lumenika::gl
             lumenika::warnings
     )
 

@@ -8,5 +8,6 @@
  */
 
 #include "core/buffers/Buffer.h"
+#include "core/textures/Texture2D.h"
 #include "core/Context.h"
 #include "core/GlDefinitions.h"
