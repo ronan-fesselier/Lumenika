@@ -200,6 +200,42 @@ namespace lmnk::gl
             "Framebuffer::attachDepthStencilRenderbuffer(): glFramebufferRenderbuffer", gl.glGetError());
     }
 
+    void Framebuffer::attachDepthCubeFace(GLuint cubeTexId, int face)
+    {
+        if (face < 0 || face >= 6)
+        {
+            std::fprintf(
+                stderr,
+                "[lumenika::gl] WARNING: Framebuffer::attachDepthCubeFace(): face %d must be in [0, 5]\n",
+                face);
+            return;
+        }
+
+        const auto& gl = Context::current().functions();
+
+        while (gl.glGetError() != GL_NO_ERROR)
+        {
+        }
+
+        gl.glFramebufferTexture2D(
+            FRAMEBUFFER, DEPTH_ATTACHMENT, static_cast<GLenum>(TEXTURE_CUBE_MAP_POSITIVE_X + face), cubeTexId, 0);
+
+        checkFramebufferAttachError("Framebuffer::attachDepthCubeFace(): glFramebufferTexture2D", gl.glGetError());
+    }
+
+    void Framebuffer::attachDepthCubemap(GLuint cubeTexId)
+    {
+        const auto& gl = Context::current().functions();
+
+        while (gl.glGetError() != GL_NO_ERROR)
+        {
+        }
+
+        gl.glFramebufferTexture(FRAMEBUFFER, DEPTH_ATTACHMENT, cubeTexId, 0);
+
+        checkFramebufferAttachError("Framebuffer::attachDepthCubemap(): glFramebufferTexture", gl.glGetError());
+    }
+
     void Framebuffer::attachColorTexture(const Texture2D& texture, int attachmentIndex)
     {
         if (!texture.isValid())
@@ -272,6 +308,26 @@ namespace lmnk::gl
             return;
         }
         attachDepthStencilRenderbuffer(renderbuffer.id());
+    }
+
+    void Framebuffer::attachDepthCubeFace(const TextureCube& texture, TextureCube::Face face)
+    {
+        if (!texture.isValid())
+        {
+            std::fprintf(stderr, "[lumenika::gl] WARNING: Framebuffer::attachDepthCubeFace(): invalid texture\n");
+            return;
+        }
+        attachDepthCubeFace(texture.id(), static_cast<int>(face));
+    }
+
+    void Framebuffer::attachDepthCubemap(const TextureCube& texture)
+    {
+        if (!texture.isValid())
+        {
+            std::fprintf(stderr, "[lumenika::gl] WARNING: Framebuffer::attachDepthCubemap(): invalid texture\n");
+            return;
+        }
+        attachDepthCubemap(texture.id());
     }
 
     bool Framebuffer::isComplete() const

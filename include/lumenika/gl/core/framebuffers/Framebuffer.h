@@ -6,6 +6,7 @@
  */
 
 #include "lumenika/gl/core/textures/Texture2D.h"
+#include "lumenika/gl/core/textures/TextureCube.h"
 #include "Renderbuffer.h"
 
 #include <GlExport.h>
@@ -101,6 +102,23 @@ namespace lmnk::gl
         LUMENIKA_GL_API void attachDepthStencilRenderbuffer(GLuint renderbufferId);
 
         /**
+         * \brief Attaches one face of a cube map texture to the depth attachment.
+         * \param cubeTexId OpenGL cube map texture object id.
+         * \param face Face index in [0,5] mapped to +X, -X, +Y, -Y, +Z, -Z.
+         * \pre This framebuffer must be currently bound with bind().
+         */
+        LUMENIKA_GL_API void attachDepthCubeFace(GLuint cubeTexId, int face);
+
+        /**
+         * \brief Attaches all faces of a cube map texture to the depth attachment for layered rendering.
+         *
+         * Required for geometry-shader-based cube map rendering where gl_Layer selects the face.
+         * \param cubeTexId OpenGL cube map texture object id.
+         * \pre This framebuffer must be currently bound with bind().
+         */
+        LUMENIKA_GL_API void attachDepthCubemap(GLuint cubeTexId);
+
+        /**
          * \brief Attaches a Texture2D wrapper to a color attachment slot.
          * \param texture Texture wrapper owning the OpenGL texture object.
          * \param attachmentIndex Zero-based color attachment index.
@@ -150,6 +168,23 @@ namespace lmnk::gl
          * \pre This framebuffer must be currently bound with bind().
          */
         LUMENIKA_GL_API void attachDepthStencilRenderbuffer(const Renderbuffer& renderbuffer);
+
+        /**
+         * \brief Attaches one face of a TextureCube wrapper to the depth attachment.
+         * \param texture Cube map texture wrapper owning the OpenGL texture object.
+         * \param face Face to attach.
+         * \pre This framebuffer must be currently bound with bind().
+         */
+        LUMENIKA_GL_API void attachDepthCubeFace(const TextureCube& texture, TextureCube::Face face);
+
+        /**
+         * \brief Attaches all faces of a TextureCube wrapper to the depth attachment for layered rendering.
+         *
+         * Required for geometry-shader-based cube map rendering where gl_Layer selects the face.
+         * \param texture Cube map texture wrapper owning the OpenGL texture object.
+         * \pre This framebuffer must be currently bound with bind().
+         */
+        LUMENIKA_GL_API void attachDepthCubemap(const TextureCube& texture);
 
         /**
          * \brief Returns whether the framebuffer is complete for rendering.

@@ -40,6 +40,7 @@ set(LUMENIKA_GL_CORE_SOURCES
 
     # Textures
     src/gl/core/textures/Texture2D.cpp
+    src/gl/core/textures/TextureCube.cpp
 )
 
 set(LUMENIKA_GL_PIPELINE_SOURCES

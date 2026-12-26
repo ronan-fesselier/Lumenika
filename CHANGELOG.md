@@ -31,6 +31,7 @@
 - `VertexArray`: RAII wrapper for OpenGL vertex array objects
 - `Framebuffer`: RAII wrapper for OpenGL framebuffer objects and texture/renderbuffer attachments
 - `Renderbuffer`: RAII wrapper for framebuffer renderbuffer storage
+- `TextureCube`: RAII cube map wrapper - allocate or upload 6 faces, configurable filter/wrap/mipmap, depth format support
 
 ##### pipeline
 
@@ -51,6 +52,7 @@
 - `gl/core/tests_Texture2D`: validates format rejection and allocate guard conditions
 - `gl/core/tests_ShaderProgram`: validates pipeline validation rules and file-loading error paths
 - `gl/core/tests_Renderbuffer`: validates renderbuffer allocation and format rejection guards
+- `gl/core/tests_TextureCube`: validates non-square face rejection and unsupported upload format guards
 
 - `math/tests_Mat4`: validates matrix identity/transform/projection/view helpers and matrix multiplication behavior
 - `math/tests_Vec3`: validates length, dot/cross, normalization, and vector subtraction helpers
