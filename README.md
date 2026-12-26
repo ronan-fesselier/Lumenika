@@ -27,6 +27,7 @@ It exposes the OpenGL 1.0-4.6 API through a typed C++ interface, with no runtime
 | `LUMENIKA_WARNINGS_AS_ERRORS` | `OFF`   | Treat compiler warnings as errors |
 
 Example - build everything in debug:
+
 ```bash
 git clone https://github.com/ronan-fesselier/lumenika.git
 cd lumenika
@@ -49,10 +50,11 @@ ctest --test-dir build
 - `include/lumenika/gfx/Gfx.h` (higher-level graphics helpers)
 - `include/lumenika/gl/Gl.h` (core OpenGL API)
 - `include/lumenika/math/Math.h` (vector, matrix and quaternion math helpers)
+- `include/lumenika/scene/Scene.h` (camera types)
 
 ## Project Structure
 
-```
+```text
 lumenika/
 ├── include/lumenika/
 │   ├── Lumenika.h                # Public umbrella header
@@ -72,11 +74,14 @@ lumenika/
 │   │   │   ├── GlDefinitions.h   # All GL constants
 │   │   │   └── GlTypes.h         # Core GL type aliases (GLuint, GLfloat, etc.), GLsync and GLDEBUGPROC
 │   │   └── pipeline/             # High-level framebuffer/render target wrapper
-│   └── math/
-│       ├── Math.h                # Math umbrella header
-│       ├── Mat4.h                # 4x4 matrix transforms, projection, view, multiplication
-│       ├── Quat.h                # Quaternion type and rotation helpers
-│       └── Vec3.h                # 3D vector arithmetic helpers
+│   ├── math/
+│   │   ├── Math.h                # Math umbrella header
+│   │   ├── Mat4.h                # 4x4 matrix transforms, projection, view, multiplication
+│   │   ├── Quat.h                # Quaternion type and rotation helpers
+│   │   └── Vec3.h                # 3D vector arithmetic helpers
+│   └── scene/
+│       ├── Scene.h               # Scene umbrella header
+│       └── cameras/              # Camera and orbit camera controller
 ├── samples/
 │   ├── app/                      # Shared sample framework (X11/GLX and Win32/WGL window + context setup)
 │   ├── basic/                    # Basic sample applications

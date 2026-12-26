@@ -47,6 +47,13 @@
 - `Vec3`: helpers for length, dot/cross products, normalization, and subtraction
 - `Quat`: quaternion type with angle-axis construction, multiplication, normalization, and vector rotation
 
+#### Scene
+
+##### cameras
+
+- `Camera`: descriptor with CPU-side state (`view`, `proj`, `viewProj`, `position`, `direction`) and std140-compatible `GpuData` packing helpers
+- `OrbitCamera`: quaternion-based Y-up orbit camera with orbit, proportional zoom, view-plane pan, and `Camera::GpuData` export
+
 #### Tests
 
 - `gfx/buffers/tests_VertexLayout`: validates component count/size/integer classification and attribute offset packing
@@ -60,6 +67,8 @@
 - `math/tests_Mat4`: validates matrix identity/transform/projection/view helpers and matrix multiplication behavior
 - `math/tests_Vec3`: validates length, dot/cross, normalization, and vector subtraction helpers
 - `math/tests_Quat`: quaternion construction/normalization/composition/vector-rotation checks
+
+- `scene/tests_OrbitCamera`: validates std140 GpuData layout and size, viewProj correctness, and orbit state geometry
 
 #### Samples
 

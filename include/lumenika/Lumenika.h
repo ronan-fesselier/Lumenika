@@ -12,3 +12,4 @@
 #include "gfx/Gfx.h"
 #include "gl/Gl.h"
 #include "math/Math.h"
+#include "scene/Scene.h"
