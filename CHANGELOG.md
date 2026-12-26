@@ -29,6 +29,8 @@
 - `Texture2D`: RAII wrapper for 2D texture allocation/upload and sampling parameters
 - `ShaderProgram`: RAII wrapper for shader compile/link/bind and uniform updates
 - `VertexArray`: RAII wrapper for OpenGL vertex array objects
+- `Framebuffer`: RAII wrapper for OpenGL framebuffer objects and texture/renderbuffer attachments
+- `Renderbuffer`: RAII wrapper for framebuffer renderbuffer storage
 
 #### Math
 
@@ -44,6 +46,7 @@
 - `gl/core/tests_Functions`: verifies GL binding mappings and wrapper-to-pointer consistency
 - `gl/core/tests_Texture2D`: validates format rejection and allocate guard conditions
 - `gl/core/tests_ShaderProgram`: validates pipeline validation rules and file-loading error paths
+- `gl/core/tests_Renderbuffer`: validates renderbuffer allocation and format rejection guards
 
 - `math/tests_Mat4`: validates matrix identity/transform/projection/view helpers and matrix multiplication behavior
 - `math/tests_Vec3`: validates length, dot/cross, normalization, and vector subtraction helpers
