@@ -6,6 +6,8 @@
 
 #### Gfx
 
+- `Pad<N>`: generic byte padding helper for explicitly-aligned GPU struct layouts (std140, std430, etc.)
+
 ##### buffers
 
 - `VertexLayout`: descriptor for vertex attribute formats and stride/offset metadata
