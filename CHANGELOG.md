@@ -43,6 +43,7 @@
 
 - `Mat4`: helpers for 4x4 matrix transforms, projection, view, and multiplication
 - `Vec3`: helpers for length, dot/cross products, normalization, and subtraction
+- `Quat`: quaternion type with angle-axis construction, multiplication, normalization, and vector rotation
 
 #### Tests
 
@@ -56,6 +57,7 @@
 
 - `math/tests_Mat4`: validates matrix identity/transform/projection/view helpers and matrix multiplication behavior
 - `math/tests_Vec3`: validates length, dot/cross, normalization, and vector subtraction helpers
+- `math/tests_Quat`: quaternion construction/normalization/composition/vector-rotation checks
 
 #### Samples
 

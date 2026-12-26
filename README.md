@@ -48,7 +48,7 @@ ctest --test-dir build
 - `include/lumenika/Lumenika.h` (umbrella header)
 - `include/lumenika/gfx/Gfx.h` (higher-level graphics helpers)
 - `include/lumenika/gl/Gl.h` (core OpenGL API)
-- `include/lumenika/math/Math.h` (vector and matrix math helpers)
+- `include/lumenika/math/Math.h` (vector, matrix and quaternion math helpers)
 
 ## Project Structure
 
@@ -75,6 +75,7 @@ lumenika/
 │   └── math/
 │       ├── Math.h                # Math umbrella header
 │       ├── Mat4.h                # 4x4 matrix transforms, projection, view, multiplication
+│       ├── Quat.h                # Quaternion type and rotation helpers
 │       └── Vec3.h                # 3D vector arithmetic helpers
 ├── samples/
 │   ├── app/                      # Shared sample framework (X11/GLX and Win32/WGL window + context setup)
