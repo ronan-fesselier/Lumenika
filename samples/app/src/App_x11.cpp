@@ -220,18 +220,15 @@ namespace lmnk::samples
         }
 
         const auto& ctxInfo = lmnk::gl::Context::current();
-        const auto& gl = ctxInfo.functions();
-        const char* vendor = reinterpret_cast<const char*>(gl.glGetString(GL_VENDOR));
-        const char* renderer = reinterpret_cast<const char*>(gl.glGetString(GL_RENDERER));
-        const char* version = reinterpret_cast<const char*>(gl.glGetString(GL_VERSION));
 
         std::fprintf(stdout, "Lumenika version          : %s\n", lmnk::version());
-        std::fprintf(stdout, "OpenGL vendor             : %s\n", vendor ? vendor : "<unavailable>");
-        std::fprintf(stdout, "OpenGL renderer           : %s\n", renderer ? renderer : "<unavailable>");
-        std::fprintf(stdout, "OpenGL version            : %s\n", version ? version : "<unavailable>");
+        std::fprintf(stdout, "OpenGL vendor             : %s\n", ctxInfo.vendor().c_str());
+        std::fprintf(stdout, "OpenGL renderer           : %s\n", ctxInfo.renderer().c_str());
+        std::fprintf(stdout, "OpenGL version            : %s\n", ctxInfo.versionString().c_str());
         std::fprintf(stdout, "Max texture units         : %d\n", ctxInfo.maxTextureImageUnits());
         std::fprintf(stdout, "Max combined texture units: %d\n", ctxInfo.maxCombinedTextureImageUnits());
         std::fprintf(stdout, "Max vertex attribs        : %d\n", ctxInfo.maxVertexAttribs());
+        std::fprintf(stdout, "Max color attachments     : %d\n", ctxInfo.maxColorAttachments());
 
         if (onInit)
         {
