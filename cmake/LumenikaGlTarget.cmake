@@ -12,7 +12,10 @@ find_package(OpenGL REQUIRED)
 # Library target
 #----------------------------------------------
 
-add_library(lumenika-gl ${LUMENIKA_GL_CORE_SOURCES})
+add_library(lumenika-gl
+    ${LUMENIKA_GL_CORE_SOURCES}
+    ${LUMENIKA_GL_PIPELINE_SOURCES}
+)
 add_library(lumenika::gl ALIAS lumenika-gl)
 
 set_target_properties(lumenika-gl

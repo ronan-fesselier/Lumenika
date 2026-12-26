@@ -15,3 +15,5 @@
 #include "core/textures/Texture2D.h"
 #include "core/Context.h"
 #include "core/GlDefinitions.h"
+
+#include "pipeline/RenderTarget.h"

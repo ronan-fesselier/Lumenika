@@ -41,3 +41,7 @@ set(LUMENIKA_GL_CORE_SOURCES
     # Textures
     src/gl/core/textures/Texture2D.cpp
 )
+
+set(LUMENIKA_GL_PIPELINE_SOURCES
+    src/gl/pipeline/RenderTarget.cpp
+)

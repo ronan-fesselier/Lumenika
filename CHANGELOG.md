@@ -32,6 +32,10 @@
 - `Framebuffer`: RAII wrapper for OpenGL framebuffer objects and texture/renderbuffer attachments
 - `Renderbuffer`: RAII wrapper for framebuffer renderbuffer storage
 
+##### pipeline
+
+- `RenderTarget`: high-level framebuffer wrapper with single output texture and depth/depth-stencil support
+
 #### Math
 
 - `lumenika::math` interface target
