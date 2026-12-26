@@ -13,6 +13,8 @@
     #endif
 
     #include <windows.h>
+    #include <windowsx.h>
+
     #include <GL/gl.h>
     #include <GL/wglext.h>
 
@@ -46,6 +48,61 @@ namespace lmnk::samples
         std::atomic<bool> s_runGuard{ false };
         int s_width = 800;
         int s_height = 600;
+        std::function<void(int, int)> s_onMouseMove;
+        std::function<void(int, bool)> s_onMouseButton;
+        std::function<void(float)> s_onScroll;
+        int s_captureCount = 0;
+        bool s_buttonDown[4] = {}; ///< Indexed by button id (1=left, 2=middle, 3=right)
+
+        void pressMouseButton(::HWND hwnd, int button)
+        {
+            s_buttonDown[button] = true;
+            if (s_captureCount == 0)
+            {
+                ::SetCapture(hwnd);
+            }
+            ++s_captureCount;
+            if (s_onMouseButton)
+            {
+                s_onMouseButton(button, true);
+            }
+        }
+
+        void releaseMouseButton(int button)
+        {
+            if (s_buttonDown[button])
+            {
+                s_buttonDown[button] = false;
+                if (s_onMouseButton)
+                {
+                    s_onMouseButton(button, false);
+                }
+            }
+            if (s_captureCount > 0)
+            {
+                --s_captureCount;
+                if (s_captureCount == 0)
+                {
+                    ::ReleaseCapture();
+                }
+            }
+        }
+
+        void onCaptureLost()
+        {
+            for (int button = 1; button <= 3; ++button)
+            {
+                if (s_buttonDown[button])
+                {
+                    s_buttonDown[button] = false;
+                    if (s_onMouseButton)
+                    {
+                        s_onMouseButton(button, false);
+                    }
+                }
+            }
+            s_captureCount = 0;
+        }
 
         ::LRESULT CALLBACK wndProc(::HWND hwnd, ::UINT msg, ::WPARAM wParam, ::LPARAM lParam)
         {
@@ -67,6 +124,39 @@ namespace lmnk::samples
                     s_width = LOWORD(lParam);
                     s_height = HIWORD(lParam);
                     return 0;
+                case WM_MOUSEMOVE:
+                    if (s_onMouseMove)
+                    {
+                        s_onMouseMove(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
+                    }
+                    return 0;
+                case WM_LBUTTONDOWN:
+                    pressMouseButton(hwnd, 1);
+                    return 0;
+                case WM_LBUTTONUP:
+                    releaseMouseButton(1);
+                    return 0;
+                case WM_RBUTTONDOWN:
+                    pressMouseButton(hwnd, 3);
+                    return 0;
+                case WM_RBUTTONUP:
+                    releaseMouseButton(3);
+                    return 0;
+                case WM_MBUTTONDOWN:
+                    pressMouseButton(hwnd, 2);
+                    return 0;
+                case WM_MBUTTONUP:
+                    releaseMouseButton(2);
+                    return 0;
+                case WM_CAPTURECHANGED:
+                    onCaptureLost();
+                    return 0;
+                case WM_MOUSEWHEEL:
+                    if (s_onScroll)
+                    {
+                        s_onScroll(static_cast<float>(GET_WHEEL_DELTA_WPARAM(wParam)) / WHEEL_DELTA);
+                    }
+                    return 0;
                 default:
                     return ::DefWindowProcA(hwnd, msg, wParam, lParam);
             }
@@ -77,7 +167,10 @@ namespace lmnk::samples
         const AppConfig& config,
         std::function<void()> onInit,
         std::function<void(int width, int height)> onRender,
-        std::function<void()> onShutdown)
+        std::function<void()> onShutdown,
+        std::function<void(int x, int y)> onMouseMove,
+        std::function<void(int button, bool pressed)> onMouseButton,
+        std::function<void(float delta)> onScroll)
     {
         if (!onRender)
         {
@@ -101,6 +194,14 @@ namespace lmnk::samples
 
         s_width = config.width;
         s_height = config.height;
+        s_onMouseMove = onMouseMove;
+        s_onMouseButton = onMouseButton;
+        s_onScroll = onScroll;
+        s_captureCount = 0;
+        for (bool& down : s_buttonDown)
+        {
+            down = false;
+        }
 
         ::HINSTANCE hInstance = ::GetModuleHandle(nullptr);
         if (!hInstance)
@@ -384,6 +485,7 @@ namespace lmnk::samples
         std::fprintf(stdout, "Max combined texture units: %d\n", ctxInfo.maxCombinedTextureImageUnits());
         std::fprintf(stdout, "Max vertex attribs        : %d\n", ctxInfo.maxVertexAttribs());
         std::fprintf(stdout, "Max color attachments     : %d\n", ctxInfo.maxColorAttachments());
+
         if (onInit)
         {
             onInit();

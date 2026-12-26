@@ -16,7 +16,10 @@ namespace lmnk::samples
         const AppConfig& config,
         std::function<void()> onInit,
         std::function<void(int width, int height)> onRender,
-        std::function<void()> onShutdown)
+        std::function<void()> onShutdown,
+        std::function<void(int x, int y)> onMouseMove,
+        std::function<void(int button, bool pressed)> onMouseButton,
+        std::function<void(float delta)> onScroll)
     {
         if (!onRender)
         {
@@ -260,6 +263,24 @@ namespace lmnk::samples
                 {
                     winWidth = ev.xconfigure.width;
                     winHeight = ev.xconfigure.height;
+                }
+                if (ev.type == MotionNotify && onMouseMove)
+                {
+                    onMouseMove(ev.xmotion.x, ev.xmotion.y);
+                }
+                const bool isScrollButton = (ev.type == ButtonPress || ev.type == ButtonRelease) &&
+                                            (ev.xbutton.button == 4 || ev.xbutton.button == 5);
+
+                if (isScrollButton)
+                {
+                    if (ev.type == ButtonPress && onScroll)
+                    {
+                        onScroll(ev.xbutton.button == 4 ? 1.f : -1.f);
+                    }
+                }
+                else if ((ev.type == ButtonPress || ev.type == ButtonRelease) && onMouseButton)
+                {
+                    onMouseButton(static_cast<int>(ev.xbutton.button), ev.type == ButtonPress);
                 }
             }
 

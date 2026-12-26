@@ -17,5 +17,8 @@ namespace lmnk::samples
         const AppConfig& config,
         std::function<void()> onInit,
         std::function<void(int width, int height)> onRender,
-        std::function<void()> onShutdown = {});
+        std::function<void()> onShutdown = {},
+        std::function<void(int x, int y)> onMouseMove = {},
+        std::function<void(int button, bool pressed)> onMouseButton = {},
+        std::function<void(float delta)> onScroll = {});
 } // namespace lmnk::samples

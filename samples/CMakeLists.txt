@@ -121,6 +121,25 @@ lumenika_download_assets(
         631d2de115760fc772e34372d181dc0b69c98df710fccbb79f5551b756c2262a
 )
 
+lumenika_download_assets(
+    DIR      "${CMAKE_CURRENT_SOURCE_DIR}/app/resources/textures/skyboxes/fjords"
+    BASE_URL "https://raw.githubusercontent.com/JoeyDeVries/LearnOpenGL/3309ae604b192278fbf84bc6b3b902e2dbfee6b1/resources/textures/skybox"
+    FILES
+        back.jpg
+        bottom.jpg
+        front.jpg
+        left.jpg
+        right.jpg
+        top.jpg
+    HASHES
+        da4938039f6a536c7db3fba35ffdd905861ce36608ceadf4412479c5fcacd138
+        088f074272f731abdc9da601cf925aeb80060d048ef33d2a60dd1b215d41feec
+        dd6f9d8bb04466c06387e8dc736eb453bcb92a09750be520b8d5e00e8bd484fe
+        087df0cdc2d28b7e9f5f6b2d82795aa6b10684ce51d3104e8dd3c128b485a960
+        d4a1b6fd9daffdfb6c42d0dc169cffba7129a8d7da3fab52531e4df4a203191d
+        ff0aa54d15b7c69fc6fae738f943854950a67afd7b1a4e297809668b2380e055
+)
+
 lumenika_embed_resources(
     TARGET          lumenika-samples-common
     RESOURCE_DIR    ${CMAKE_CURRENT_SOURCE_DIR}/app/resources/textures
