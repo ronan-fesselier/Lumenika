@@ -9,3 +9,6 @@
 
 #include "cameras/Camera.h"
 #include "cameras/OrbitCamera.h"
+
+#include "lights/AmbientLight.h"
+#include "lights/DirectionalLight.h"

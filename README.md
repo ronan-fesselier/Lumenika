@@ -50,7 +50,7 @@ ctest --test-dir build
 - `include/lumenika/gfx/Gfx.h` (higher-level graphics helpers)
 - `include/lumenika/gl/Gl.h` (core OpenGL API)
 - `include/lumenika/math/Math.h` (vector, matrix and quaternion math helpers)
-- `include/lumenika/scene/Scene.h` (camera types)
+- `include/lumenika/scene/Scene.h` (camera and light descriptors)
 
 ## Project Structure
 
@@ -81,7 +81,8 @@ lumenika/
 │   │   └── Vec3.h                # 3D vector arithmetic helpers
 │   └── scene/
 │       ├── Scene.h               # Scene umbrella header
-│       └── cameras/              # Camera and orbit camera controller
+│       ├── cameras/              # Camera and orbit camera controller
+│       └── lights/               # Light descriptors
 ├── samples/
 │   ├── app/                      # Shared sample framework (X11/GLX and Win32/WGL window + context setup)
 │   ├── basic/                    # Basic sample applications

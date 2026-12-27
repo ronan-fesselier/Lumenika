@@ -55,6 +55,11 @@
 - `Camera`: descriptor with CPU-side state (`view`, `proj`, `viewProj`, `position`, `direction`) and std140-compatible `GpuData` packing helpers
 - `OrbitCamera`: quaternion-based Y-up orbit camera with orbit, proportional zoom, view-plane pan, and `Camera::GpuData` export
 
+##### lights
+
+- `AmbientLight`: descriptor with std140 `GpuData` packing and raw/typed `toGpuData` overloads
+- `DirectionalLight`: descriptor with std140 `GpuData` packing and raw/typed `toGpuData` overloads
+
 #### Tests
 
 - `gfx/buffers/tests_VertexLayout`: validates component count/size/integer classification and attribute offset packing
@@ -71,6 +76,7 @@
 - `math/tests_Quat`: quaternion construction/normalization/composition/vector-rotation checks
 
 - `scene/tests_OrbitCamera`: validates std140 GpuData layout and size, viewProj correctness, and orbit state geometry
+- `scene/tests_Lights`: ambient/directional defaults, raw/typed packing parity, and std140 GPU payload layout checks
 
 #### Samples
 
