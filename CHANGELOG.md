@@ -17,6 +17,10 @@
 - `MeshData`: CPU-side packed mesh container (`vertices`, `indices`, `layout`)
 - `Primitive`: mesh generators (`cube`, `uvSphere`, `plane`, `quad`) with tangent-ready layouts for lit primitives
 
+##### pipeline
+
+- `RenderState`: backend-neutral fixed-function render state descriptor (depth test/write, blending, face culling, color write mask, polygon offset)
+
 ##### resources
 
 - `Handle<Tag>`: strongly typed opaque resource handle with `MeshHandle`, `SamplerHandle`, `ShaderHandle`, `Texture2DHandle`, `TextureCubeHandle` aliases

@@ -62,6 +62,7 @@ lumenika/
 │   │   ├── Gfx.h                 # Higher-level graphics API entry point
 │   │   ├── buffers/              # Vertex layout descriptors
 │   │   ├── mesh/                 # CPU-side mesh data and primitive generators (cube, sphere, plane, quad)
+│   │   ├── pipeline/             # Fixed-function render state descriptor
 │   │   ├── resources/            # Typed opaque handles and generic resource cache
 │   │   └── shaders/              # Uniform helpers
 │   ├── gl/

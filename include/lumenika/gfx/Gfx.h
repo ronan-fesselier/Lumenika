@@ -13,6 +13,8 @@
 #include "mesh/MeshIndexType.h"
 #include "mesh/Primitive.h"
 
+#include "pipeline/RenderState.h"
+
 #include "resources/Handle.h"
 #include "resources/ResourceCache.h"
 
