@@ -122,6 +122,17 @@ lumenika_download_assets(
 )
 
 lumenika_download_assets(
+    DIR      "${CMAKE_CURRENT_SOURCE_DIR}/app/resources/textures/toybox"
+    BASE_URL "https://raw.githubusercontent.com/JoeyDeVries/LearnOpenGL/c4c3221de9b97f041631b7d8cb2336c38773f196/resources/textures"
+    FILES
+        toy_box_diffuse.png
+        toy_box_normal.png
+    HASHES
+        1992de82d0235934ddb72616cfc91e9b9f394e58970854fa2be3f1e1e733dd03
+        75ba8dfd6042b4182d1c6c2e25d69ac153066b0d29e3f17d1801d024771db01d
+)
+
+lumenika_download_assets(
     DIR      "${CMAKE_CURRENT_SOURCE_DIR}/app/resources/textures/skyboxes/fjords"
     BASE_URL "https://raw.githubusercontent.com/JoeyDeVries/LearnOpenGL/3309ae604b192278fbf84bc6b3b902e2dbfee6b1/resources/textures/skybox"
     FILES
@@ -146,6 +157,6 @@ lumenika_embed_resources(
     OUTPUT_DIR      ${CMAKE_BINARY_DIR}/gen/samples/textures
     NAMESPACE       lmnk::samples::textures
     REGISTRY_NAME   embedded_textures
-    PATTERN         "*.jpg"
+    PATTERN         "*.jpg" "*.png"
     RECURSE
 )
