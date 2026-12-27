@@ -35,6 +35,7 @@
 - `Renderbuffer`: RAII wrapper for framebuffer renderbuffer storage
 - `TextureCube`: RAII cube map wrapper - allocate or upload 6 faces, configurable filter/wrap/mipmap, depth format support
 - `Sampler`: RAII wrapper for OpenGL sampler objects (filter, wrap, compare, and border color state independent from textures)
+- `UniformBuffer<T>`: typed UBO wrapper for single value upload and indexed binding (std140)
 
 ##### pipeline
 

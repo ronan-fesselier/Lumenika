@@ -8,6 +8,7 @@
  */
 
 #include "core/buffers/Buffer.h"
+#include "core/buffers/UniformBuffer.h"
 #include "core/framebuffers/Framebuffer.h"
 #include "core/framebuffers/Renderbuffer.h"
 #include "core/buffers/VertexArray.h"
