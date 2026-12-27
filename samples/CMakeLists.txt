@@ -133,6 +133,17 @@ lumenika_download_assets(
 )
 
 lumenika_download_assets(
+    DIR      "${CMAKE_CURRENT_SOURCE_DIR}/app/resources/textures/brickwall"
+    BASE_URL "https://raw.githubusercontent.com/JoeyDeVries/LearnOpenGL/2a0a415c8fd7186df5218fc62c58ee5473dd36f4/resources/textures"
+    FILES
+        brickwall.jpg
+        brickwall_normal.jpg
+    HASHES
+        e000982883a188b9ee3efeca5b3a263593a04d0159b247cf1cb383cde87189a1
+        dd2cd1bf41a2e4d76b25cee2eb74d1b9560bc16fa2df2addad4882bb124e8561
+)
+
+lumenika_download_assets(
     DIR      "${CMAKE_CURRENT_SOURCE_DIR}/app/resources/textures/skyboxes/fjords"
     BASE_URL "https://raw.githubusercontent.com/JoeyDeVries/LearnOpenGL/3309ae604b192278fbf84bc6b3b902e2dbfee6b1/resources/textures/skybox"
     FILES
