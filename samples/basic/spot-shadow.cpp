@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <numbers>
 #include <optional>
+#include <vector>
 
 namespace gl = lmnk::gl;
 namespace gfx = lmnk::gfx;
@@ -43,6 +44,7 @@ static constexpr const char* VERT_SRC = R"glsl(
     layout(location = 0) in vec3 aPosition;
     layout(location = 1) in vec3 aNormal;
 
+    // binding = gfx::UboBindings::CAMERA_BLOCK
     layout(std140, binding = 0) uniform CameraBlock {
         mat4 view;
         mat4 proj;
@@ -53,6 +55,7 @@ static constexpr const char* VERT_SRC = R"glsl(
         float _pad1;
     } camera;
 
+    // binding = gfx::UboBindings::SHADOW_MATRICES_BLOCK
     layout(std140, binding = 3) uniform SpotLightSpaceBlock {
         int  count;
         mat4 lsm[MAX_SHADOW_CASTERS];
@@ -87,6 +90,7 @@ static constexpr const char* FRAG_SRC = R"glsl(
     in vec3 vNormalWS;
     in vec4 vFragPosLS[MAX_SHADOW_CASTERS];
 
+    // binding = gfx::UboBindings::CAMERA_BLOCK
     layout(std140, binding = 0) uniform CameraBlock {
         mat4 view;
         mat4 proj;
@@ -97,15 +101,18 @@ static constexpr const char* FRAG_SRC = R"glsl(
         float _pad1;
     } camera;
 
+    // binding = gfx::UboBindings::AMBIENT_LIGHT_BLOCK
     layout(std140, binding = 1) uniform AmbientLightBlock {
         vec4 colorIntensity;
     } ambient;
 
+    // binding = gfx::UboBindings::DIRECTIONAL_LIGHT_BLOCK
     layout(std140, binding = 2) uniform DirectionalLightBlock {
         vec4 direction;
         vec4 colorIntensity;
     } dirLight;
 
+    // binding = gfx::UboBindings::SHADOW_MATRICES_BLOCK
     layout(std140, binding = 3) uniform SpotLightSpaceBlock {
         int  count;
         mat4 lsm[MAX_SHADOW_CASTERS];
@@ -120,10 +127,10 @@ static constexpr const char* FRAG_SRC = R"glsl(
         vec4 params;        // x = cos(inner), y = cos(outer), z = shadowFarPlane, w = shadowNearPlane
     };
 
-    // Mirrors lmnk::scene::PunctualLight::GpuBlock
-    layout(std140, binding = 4) uniform SpotLightBlock {
-        int      count;
-        GpuLight lights[64];
+    // Mirrors an array of lmnk::scene::PunctualLight::GpuData uploaded via ShaderStorageBuffer<GpuData>
+    // binding = gfx::SsboBindings::PUNCTUAL_LIGHTS_BLOCK
+    layout(std430, binding = 0) readonly buffer SpotLightBlock {
+        GpuLight lights[];
     } spotBlock;
 
     uniform vec3  uDiffuseColor;
@@ -182,7 +189,7 @@ static constexpr const char* FRAG_SRC = R"glsl(
                    + spec * dirColor * uSpecularColor;
 
         // Spot lights with PCF shadow
-        for(int i = 0; i < spotBlock.count; ++i)
+        for(int i = 0; i < spotBlock.lights.length(); ++i)
         {
             GpuLight lgt = spotBlock.lights[i];
 
@@ -238,6 +245,7 @@ static constexpr const char* UNLIT_VERT_SRC = R"glsl(
     layout(location = 0) in vec3 aPosition;
     layout(location = 1) in vec3 aNormal;
 
+    // binding = gfx::UboBindings::CAMERA_BLOCK
     layout(std140, binding = 0) uniform CameraBlock {
         mat4 view;
         mat4 proj;
@@ -348,11 +356,11 @@ struct Scene
     gl::Buffer markerVbo{ gl::Buffer::Target::VertexAttributesArray };
     gl::VertexArray markerVao;
 
-    gl::UniformBuffer<scene::Camera::GpuData> cameraUbo;             // binding 0
-    gl::UniformBuffer<scene::AmbientLight::GpuData> ambientUbo;      // binding 1
-    gl::UniformBuffer<scene::DirectionalLight::GpuData> dirLightUbo; // binding 2
-    gl::UniformBuffer<SpotLightSpaceUBO> spotSpaceUbo;               // binding 3
-    gl::UniformBuffer<scene::PunctualLight::GpuBlock> spotBlockUbo;  // binding 4
+    gl::UniformBuffer<scene::Camera::GpuData> cameraUbo;                  // binding 0
+    gl::UniformBuffer<scene::AmbientLight::GpuData> ambientUbo;           // binding 1
+    gl::UniformBuffer<scene::DirectionalLight::GpuData> dirLightUbo;      // binding 2
+    gl::UniformBuffer<SpotLightSpaceUBO> spotSpaceUbo;                    // binding 3
+    gl::ShaderStorageBuffer<scene::PunctualLight::GpuData> spotBlockSsbo; // binding 4
 
     GLuint shadowArrayId = 0;
     GLuint shadowFboId = 0;
@@ -465,12 +473,12 @@ int main()
                                                          .wrapR = gl::Sampler::Wrap::ClampToEdge,
                                                          .compareMode = gl::Sampler::CompareMode::None });
 
-            // Ambient UBO (binding 1)
+            // Ambient UBO
             const auto ambGpu = scene::AmbientLight::toGpuData(math::Vec3{ 0.15f, 0.15f, 0.15f }, 1.0f);
             scene->ambientUbo.upload(ambGpu);
-            scene->ambientUbo.bind(1);
+            scene->ambientUbo.bind(gfx::UboBindings::AMBIENT_LIGHT_BLOCK);
 
-            // Directional light UBO (binding 2)
+            // Directional light UBO
             scene::DirectionalLight dirLight{};
             dirLight.color[0] = 0.6f;
             dirLight.color[1] = 0.6f;
@@ -481,16 +489,19 @@ int main()
             dirLight.direction[2] = -0.4f;
             const auto dirGpu = dirLight.toGpuData();
             scene->dirLightUbo.upload(dirGpu);
-            scene->dirLightUbo.bind(2);
+            scene->dirLightUbo.bind(gfx::UboBindings::DIRECTIONAL_LIGHT_BLOCK);
 
-            // Spot light space UBO (binding 3)
-            scene->spotSpaceUbo.bind(3);
+            // Spot light space UBO
+            scene->spotSpaceUbo.bind(gfx::UboBindings::SHADOW_MATRICES_BLOCK);
 
-            // Spot light block UBO (binding 4)
-            scene->spotBlockUbo.bind(4);
+            // Spot light block SSBO: allocate storage for SPOT_COUNT lights up front,
+            // onRender() only needs to setSubData per frame afterwards.
+            const std::vector<scene::PunctualLight::GpuData> initialSpotData(SPOT_COUNT);
+            scene->spotBlockSsbo.upload(initialSpotData.data(), initialSpotData.size());
+            scene->spotBlockSsbo.bind(gfx::SsboBindings::PUNCTUAL_LIGHTS_BLOCK);
 
-            // Camera UBO (binding 0)
-            scene->cameraUbo.bind(0);
+            // Camera UBO
+            scene->cameraUbo.bind(gfx::UboBindings::CAMERA_BLOCK);
 
             scene->orbitCamera.target[0] = 0.f;
             scene->orbitCamera.target[1] = 0.f;
@@ -503,7 +514,7 @@ int main()
                            scene->shadowArrayId != 0 && scene->shadowFboId != 0 && shadowFboComplete &&
                            scene->shadowSampler.isValid() && scene->cameraUbo.isValid() &&
                            scene->ambientUbo.isValid() && scene->dirLightUbo.isValid() &&
-                           scene->spotSpaceUbo.isValid() && scene->spotBlockUbo.isValid();
+                           scene->spotSpaceUbo.isValid() && scene->spotBlockSsbo.isValid();
             if (!scene->ready)
             {
                 std::fprintf(
@@ -582,8 +593,7 @@ int main()
             math::Mat4 lsm[SPOT_COUNT];
             SpotLightSpaceUBO spotSpaceData{};
             spotSpaceData.count = SPOT_COUNT;
-            scene::PunctualLight::GpuBlock spotBlockData{};
-            spotBlockData.count = SPOT_COUNT;
+            scene::PunctualLight::GpuData spotLightsData[SPOT_COUNT];
             for (int i = 0; i < SPOT_COUNT; ++i)
             {
                 buildSpotLightSpaceMatrix(lsm[i], spotPx[i], spotPy[i], spotPz[i], spotDx[i], spotDy[i], spotDz[i]);
@@ -591,12 +601,12 @@ int main()
                 {
                     spotSpaceData.lsm[i][j] = lsm[i].data()[j];
                 }
-                spotBlockData.lights[i] = spots[i].toGpuData();
+                spotLightsData[i] = spots[i].toGpuData();
             }
             scene->spotSpaceUbo.upload(spotSpaceData);
-            scene->spotSpaceUbo.bind(3);
-            scene->spotBlockUbo.upload(spotBlockData);
-            scene->spotBlockUbo.bind(4);
+            scene->spotSpaceUbo.bind(gfx::UboBindings::SHADOW_MATRICES_BLOCK);
+            scene->spotBlockSsbo.upload(spotLightsData, 0, SPOT_COUNT);
+            scene->spotBlockSsbo.bind(gfx::SsboBindings::PUNCTUAL_LIGHTS_BLOCK);
 
             // Depth passes: render into the shadow array, one layer per spot light
             scene->depthProg.bind();
@@ -635,7 +645,7 @@ int main()
             const float aspect = height > 0 ? static_cast<float>(width) / static_cast<float>(height) : 1.f;
             const auto gpuCam = scene->orbitCamera.toGpuData(0.785f, aspect, 0.1f, 100.f);
             scene->cameraUbo.upload(gpuCam);
-            scene->cameraUbo.bind(0);
+            scene->cameraUbo.bind(gfx::UboBindings::CAMERA_BLOCK);
 
             funcs.glViewport(0, 0, width, height);
             funcs.glClearColor(0.05f, 0.06f, 0.10f, 1.0f);

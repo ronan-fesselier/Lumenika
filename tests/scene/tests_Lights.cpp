@@ -356,15 +356,6 @@ TEST_SUITE("PunctualLight")
         CHECK(offsetof(PunctualLight::GpuData, params) == 48);
     }
 
-    TEST_CASE("GpuBlock layout keeps count header and light payload alignment")
-    {
-        CHECK(offsetof(PunctualLight::GpuBlock, count) == 0);
-        CHECK(offsetof(PunctualLight::GpuBlock, lights) == 16);
-        CHECK(
-            sizeof(PunctualLight::GpuBlock) ==
-            static_cast<std::size_t>(16 + PunctualLight::MAX_LIGHTS * sizeof(PunctualLight::GpuData)));
-    }
-
     TEST_CASE("typeOf identifies point and spot payloads")
     {
         const auto pointGpu = PointLight::create(0.f, 0.f, 0.f, 1.f, 1.f, 1.f, 1.f).toGpuData();

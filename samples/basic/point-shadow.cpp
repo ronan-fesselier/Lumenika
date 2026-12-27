@@ -54,6 +54,7 @@ static constexpr const char* VERT_SRC = R"glsl(
     layout(location = 0) in vec3 aPosition;
     layout(location = 1) in vec3 aNormal;
 
+    // binding = gfx::UboBindings::CAMERA_BLOCK
     layout(std140, binding = 0) uniform CameraBlock {
         mat4 view;
         mat4 proj;
@@ -85,6 +86,7 @@ static constexpr const char* FRAG_SRC = R"glsl(
     in vec3 vFragPosWS;
     in vec3 vNormalWS;
 
+    // binding = gfx::UboBindings::CAMERA_BLOCK
     layout(std140, binding = 0) uniform CameraBlock {
         mat4 view;
         mat4 proj;
@@ -95,10 +97,12 @@ static constexpr const char* FRAG_SRC = R"glsl(
         float _pad1;
     } camera;
 
+    // binding = gfx::UboBindings::AMBIENT_LIGHT_BLOCK
     layout(std140, binding = 1) uniform AmbientLightBlock {
         vec4 colorIntensity;
     } ambient;
 
+    // binding = gfx::UboBindings::DIRECTIONAL_LIGHT_BLOCK
     layout(std140, binding = 2) uniform DirectionalLightBlock {
         vec4 direction;
         vec4 colorIntensity;
@@ -190,6 +194,7 @@ static constexpr const char* UNLIT_VERT_SRC = R"glsl(
     layout(location = 0) in vec3 aPosition;
     layout(location = 1) in vec3 aNormal;
 
+    // binding = gfx::UboBindings::CAMERA_BLOCK
     layout(std140, binding = 0) uniform CameraBlock {
         mat4 view;
         mat4 proj;
@@ -420,12 +425,12 @@ int main()
                 gl::ShaderProgram::unbind();
             }
 
-            // Ambient UBO (binding 1)
+            // Ambient UBO
             const auto ambGpu = scene::AmbientLight::toGpuData(math::Vec3{ 0.12f, 0.12f, 0.14f }, 1.0f);
             scene->ambientUbo.upload(ambGpu);
-            scene->ambientUbo.bind(1);
+            scene->ambientUbo.bind(gfx::UboBindings::AMBIENT_LIGHT_BLOCK);
 
-            // Directional light UBO (binding 2)
+            // Directional light UBO
             scene::DirectionalLight dirLight{};
             dirLight.color[0] = 0.7f;
             dirLight.color[1] = 0.75f;
@@ -436,10 +441,10 @@ int main()
             dirLight.direction[2] = -0.3f;
             const auto dirGpu = dirLight.toGpuData();
             scene->dirLightUbo.upload(dirGpu);
-            scene->dirLightUbo.bind(2);
+            scene->dirLightUbo.bind(gfx::UboBindings::DIRECTIONAL_LIGHT_BLOCK);
 
-            // Camera UBO (binding 0)
-            scene->cameraUbo.bind(0);
+            // Camera UBO
+            scene->cameraUbo.bind(gfx::UboBindings::CAMERA_BLOCK);
 
             scene->orbitCamera.target[0] = 0.f;
             scene->orbitCamera.target[1] = 0.f;
@@ -552,7 +557,7 @@ int main()
             const float aspect = height > 0 ? static_cast<float>(width) / static_cast<float>(height) : 1.f;
             const auto gpuCam = scene->orbitCamera.toGpuData(0.785f, aspect, 0.1f, 100.f);
             scene->cameraUbo.upload(gpuCam);
-            scene->cameraUbo.bind(0);
+            scene->cameraUbo.bind(gfx::UboBindings::CAMERA_BLOCK);
 
             funcs.glViewport(0, 0, width, height);
             funcs.glClearColor(0.04f, 0.05f, 0.08f, 1.0f);
