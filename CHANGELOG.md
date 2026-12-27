@@ -17,6 +17,11 @@
 - `MeshData`: CPU-side packed mesh container (`vertices`, `indices`, `layout`)
 - `Primitive`: mesh generators (`cube`, `uvSphere`, `plane`, `quad`) with tangent-ready layouts for lit primitives
 
+##### resources
+
+- `Handle<Tag>`: strongly typed opaque resource handle with `MeshHandle`, `SamplerHandle`, `ShaderHandle`, `Texture2DHandle`, `TextureCubeHandle` aliases
+- `ResourceCache<Tag, Resource>`: generic handle-keyed cache with `add`/`get`/`contains`/`remove`/`clear`/`forEach
+
 ##### shaders
 
 - `Uniforms`: typed helper aliases for scalar/vector/matrix uniform values, plus `Uniform` variant over all supported types
@@ -79,6 +84,7 @@
 - `gfx/buffers/tests_VertexLayout`: validates component count/size/integer classification and attribute offset packing
 - `gfx/mesh/tests_MeshData`: validates vertex/index byte-size derivation and data copying
 - `gfx/mesh/tests_Primitive`: validates generated primitive vertex/index counts and in-range indices
+- `gfx/resources/tests_ResourceCache`: validates handle identity/hashing and cache add/get/contains/remove/clear/forEach behavior
 
 - `gl/core/tests_Functions`: verifies GL binding mappings and wrapper-to-pointer consistency
 - `gl/core/tests_Texture2D`: validates format rejection and allocate guard conditions

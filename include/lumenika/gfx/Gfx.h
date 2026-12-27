@@ -13,6 +13,9 @@
 #include "mesh/MeshIndexType.h"
 #include "mesh/Primitive.h"
 
+#include "resources/Handle.h"
+#include "resources/ResourceCache.h"
+
 #include "shaders/Uniforms.h"
 
 #include "Pad.h"
