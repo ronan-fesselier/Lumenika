@@ -22,6 +22,7 @@ foreach(source IN LISTS LUMENIKA_BASIC_SAMPLE_SOURCES)
 
     target_link_libraries(${target}
         PRIVATE
+            lumenika::gfx
             lumenika::gl
             lumenika::samples::common
             lumenika::warnings

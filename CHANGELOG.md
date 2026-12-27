@@ -117,6 +117,8 @@
 - `basic/blinn-phong-directional-shadow`: directional-light shadow mapping sample with depth shadow map generation and PCF-filtered lookups
 - `basic/spot-shadow`: 5 orbiting RGB spot lights with per-light 1024×1024 depth shadow maps and PCF filtering
 - `basic/point-shadow`: omnidirectional point light shadow with depth cube map (512×512 per face) and PCF filtering
+- `basic/instanced-static`: draws a large grid of static spheres in one call from a single per-instance attribute upload
+- `basic/instanced-dynamic`: draws many animated spheres in one call, re-uploading per-instance model matrix and color attributes every frame
 
 ### Changed
 
