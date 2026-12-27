@@ -76,6 +76,7 @@ lumenika/
 │   │   └── pipeline/             # High-level framebuffer/render target wrapper
 │   ├── math/
 │   │   ├── Math.h                # Math umbrella header
+│   │   ├── Mat3.h                # 3x3 matrix helpers and inverse-transpose normal matrix
 │   │   ├── Mat4.h                # 4x4 matrix transforms, projection, view, multiplication
 │   │   ├── Quat.h                # Quaternion type and rotation helpers
 │   │   └── Vec3.h                # 3D vector arithmetic helpers

@@ -7,6 +7,7 @@
  * Include this single header to access the full lumenika::math public API.
  */
 
+#include "Mat3.h"
 #include "Mat4.h"
 #include "Quat.h"
 #include "Vec3.h"
