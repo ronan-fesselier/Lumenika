@@ -62,7 +62,7 @@ lumenika/
 │   │   ├── Gfx.h                 # Higher-level graphics API entry point
 │   │   ├── buffers/              # Vertex layout descriptors
 │   │   ├── mesh/                 # CPU-side mesh data and primitive generators (cube, sphere, plane, quad)
-│   │   ├── pipeline/             # Fixed-function render state descriptor
+│   │   ├── pipeline/             # Fixed-function render state descriptor and shared binding conventions
 │   │   ├── resources/            # Typed opaque handles and generic resource cache
 │   │   └── shaders/              # Uniform helpers
 │   ├── gl/
@@ -76,8 +76,9 @@ lumenika/
 │   │   │   ├── Functions.h       # Full OpenGL 1.0-4.6 C++ wrapper
 │   │   │   ├── GlDefinitions.h   # All GL constants
 │   │   │   └── GlTypes.h         # Core GL type aliases (GLuint, GLfloat, etc.), GLsync and GLDEBUGPROC
+│   │   ├── material/             # High-level material (shader, render state, uniform/texture bindings)
 │   │   ├── mesh/                 # GPU-side mesh wrapper (VAO/VBO/EBO setup, instance attribute streams)
-│   │   ├── resources/            # Handle-keyed caches for GL resources (samplers, meshes, shaders, textures)
+│   │   ├── resources/            # Handle-keyed caches for GL resources (samplers, meshes, shaders, textures, materials)
 │   │   └── pipeline/             # High-level framebuffer/render target wrapper
 │   ├── math/
 │   │   ├── Math.h                # Math umbrella header

@@ -19,11 +19,14 @@
 #include "core/Context.h"
 #include "core/GlDefinitions.h"
 
+#include "material/Material.h"
+
 #include "mesh/Mesh.h"
 
 #include "pipeline/RenderState.h"
 #include "pipeline/RenderTarget.h"
 
+#include "resources/MaterialCache.h"
 #include "resources/MeshCache.h"
 #include "resources/SamplerCache.h"
 #include "resources/ShaderCache.h"

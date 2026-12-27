@@ -20,6 +20,7 @@
 ##### pipeline
 
 - `RenderState`: backend-neutral fixed-function render state descriptor (depth test/write, blending, face culling, color write mask, polygon offset)
+- `UboBindings`, `SsboBindings`, `TextureBindings`, `PipelineLimits`: shared UBO/SSBO/texture-unit binding conventions used by the pipeline, materials, and shaders
 
 ##### resources
 
@@ -51,6 +52,10 @@
 - `Sampler`: RAII wrapper for OpenGL sampler objects (filter, wrap, compare, and border color state independent from textures)
 - `UniformBuffer<T>`: typed UBO wrapper for single value upload and indexed binding (std140)
 
+##### material
+
+- `Material`: high-level material combining shader, render state and named uniform/texture bindings, with std140-compatible `GpuData` packing (baseColor+alpha, specColor+shininess)
+
 ##### mesh
 
 - `Mesh`: runtime wrapper for vertex/index GPU buffers, VAO setup, and optional instance attribute streams
@@ -62,7 +67,7 @@
 
 ##### resources
 
-- `SamplerCache`, `MeshCache`, `ShaderCache`, `Texture2DCache`, `TextureCubeCache`: handle-keyed caches built on `gfx::ResourceCache`, each validating its upload/create contract before caching
+- `SamplerCache`, `MeshCache`, `ShaderCache`, `Texture2DCache`, `TextureCubeCache`, `MaterialCache`: handle-keyed caches built on `gfx::ResourceCache`, each validating its upload/create contract before caching
 
 #### Math
 
@@ -102,11 +107,13 @@
 - `gl/core/tests_TextureCube`: validates non-square face rejection and unsupported upload format guards
 - `gl/core/tests_Sampler`: validates magnification filter rejection guard
 
+- `gl/material/tests_Material`: material state, texture bindings, move semantics, and Material::GpuData std140 layout/offsets and defaults
+
 - `gl/mesh/tests_Mesh`: validates Mesh::create() rejection guards and move semantics
 
 - `gl/pipeline/tests_RenderState`: validates default state values and enum-to-GL-constant mappings
 
-- `gl/resources/tests_ResourceCaches`: validates default-empty state and contract-failure rejection for `SamplerCache`, `Texture2DCache`, `TextureCubeCache`, `MeshCache` and `ShaderCache`
+- `gl/resources/tests_ResourceCaches`: validates default-empty state and contract-failure rejection for `SamplerCache`, `Texture2DCache`, `TextureCubeCache`, `MeshCache`, `MaterialCache`, and `ShaderCache`
 
 - `math/tests_Mat4`: validates matrix identity/transform/projection/view helpers and matrix multiplication behavior
 - `math/tests_Vec3`: validates length, dot/cross, normalization, and vector subtraction helpers
