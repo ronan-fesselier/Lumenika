@@ -12,3 +12,6 @@
 
 #include "lights/AmbientLight.h"
 #include "lights/DirectionalLight.h"
+#include "lights/PointLight.h"
+#include "lights/PunctualLight.h"
+#include "lights/SpotLight.h"
