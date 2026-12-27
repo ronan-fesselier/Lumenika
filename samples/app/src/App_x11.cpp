@@ -234,6 +234,8 @@ namespace lmnk::samples
         std::fprintf(stdout, "Max color attachments     : %d\n", ctxInfo.maxColorAttachments());
         std::fprintf(stdout, "Max UBO bindings          : %d\n", ctxInfo.maxUniformBufferBindings());
         std::fprintf(stdout, "Max uniform block size    : %d\n", ctxInfo.maxUniformBlockSize());
+        std::fprintf(stdout, "Max SSBO bindings         : %d\n", ctxInfo.maxShaderStorageBufferBindings());
+        std::fprintf(stdout, "SSBO offset alignment     : %d\n", ctxInfo.shaderStorageBufferOffsetAlignment());
 
         if (onInit)
         {
