@@ -49,5 +49,6 @@ set(LUMENIKA_GL_MESH_SOURCES
 )
 
 set(LUMENIKA_GL_PIPELINE_SOURCES
+    src/gl/pipeline/RenderState.cpp
     src/gl/pipeline/RenderTarget.cpp
 )

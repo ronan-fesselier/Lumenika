@@ -58,6 +58,7 @@
 ##### pipeline
 
 - `RenderTarget`: high-level framebuffer wrapper with single output texture and depth/depth-stencil support
+- `applyRenderState()`: maps a backend-neutral `gfx::RenderState` onto the active OpenGL context
 
 ##### resources
 
@@ -102,6 +103,8 @@
 - `gl/core/tests_Sampler`: validates magnification filter rejection guard
 
 - `gl/mesh/tests_Mesh`: validates Mesh::create() rejection guards and move semantics
+
+- `gl/pipeline/tests_RenderState`: validates default state values and enum-to-GL-constant mappings
 
 - `gl/resources/tests_ResourceCaches`: validates default-empty state and contract-failure rejection for `SamplerCache`, `Texture2DCache`, `TextureCubeCache`, `MeshCache` and `ShaderCache`
 
