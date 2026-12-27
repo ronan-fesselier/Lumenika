@@ -34,6 +34,7 @@
 - `Framebuffer`: RAII wrapper for OpenGL framebuffer objects and texture/renderbuffer attachments
 - `Renderbuffer`: RAII wrapper for framebuffer renderbuffer storage
 - `TextureCube`: RAII cube map wrapper - allocate or upload 6 faces, configurable filter/wrap/mipmap, depth format support
+- `Sampler`: RAII wrapper for OpenGL sampler objects (filter, wrap, compare, and border color state independent from textures)
 
 ##### pipeline
 
@@ -63,6 +64,7 @@
 - `gl/core/tests_ShaderProgram`: validates pipeline validation rules and file-loading error paths
 - `gl/core/tests_Renderbuffer`: validates renderbuffer allocation and format rejection guards
 - `gl/core/tests_TextureCube`: validates non-square face rejection and unsupported upload format guards
+- `gl/core/tests_Sampler`: validates magnification filter rejection guard
 
 - `math/tests_Mat4`: validates matrix identity/transform/projection/view helpers and matrix multiplication behavior
 - `math/tests_Vec3`: validates length, dot/cross, normalization, and vector subtraction helpers

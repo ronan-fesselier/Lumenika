@@ -39,6 +39,7 @@ set(LUMENIKA_GL_CORE_SOURCES
     src/gl/core/shaders/ShaderProgram.cpp
 
     # Textures
+    src/gl/core/textures/Sampler.cpp
     src/gl/core/textures/Texture2D.cpp
     src/gl/core/textures/TextureCube.cpp
 )
