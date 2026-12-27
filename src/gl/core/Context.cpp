@@ -99,6 +99,14 @@ namespace lmnk::gl
                 48,
                 "GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS");
             queryLimit(f, GL_MAX_VERTEX_ATTRIBS, s_instance.m_maxVertexAttribs, 16, "GL_MAX_VERTEX_ATTRIBS");
+            queryLimit(
+                f,
+                GL_MAX_UNIFORM_BUFFER_BINDINGS,
+                s_instance.m_maxUniformBufferBindings,
+                36,
+                "GL_MAX_UNIFORM_BUFFER_BINDINGS");
+            queryLimit(
+                f, GL_MAX_UNIFORM_BLOCK_SIZE, s_instance.m_maxUniformBlockSize, 16384, "GL_MAX_UNIFORM_BLOCK_SIZE");
         }
 
         return s_instance.m_initialized;

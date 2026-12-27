@@ -109,6 +109,16 @@ namespace lmnk::gl
          */
         [[nodiscard]] int maxVertexAttribs() const noexcept { return m_maxVertexAttribs; }
 
+        /**
+         * \brief Returns the maximum number of indexed uniform buffer binding points.
+         */
+        [[nodiscard]] int maxUniformBufferBindings() const noexcept { return m_maxUniformBufferBindings; }
+
+        /**
+         * \brief Returns the maximum size in bytes of a single uniform block.
+         */
+        [[nodiscard]] int maxUniformBlockSize() const noexcept { return m_maxUniformBlockSize; }
+
     private:
         static thread_local Context s_instance;
 
@@ -127,5 +137,7 @@ namespace lmnk::gl
         int m_maxTextureImageUnits = 16;
         int m_maxCombinedTextureImageUnits = 48;
         int m_maxVertexAttribs = 16;
+        int m_maxUniformBufferBindings = 36;
+        int m_maxUniformBlockSize = 16384;
     };
 } // namespace lmnk::gl
