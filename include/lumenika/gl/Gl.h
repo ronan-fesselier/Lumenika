@@ -22,3 +22,9 @@
 #include "mesh/Mesh.h"
 
 #include "pipeline/RenderTarget.h"
+
+#include "resources/MeshCache.h"
+#include "resources/SamplerCache.h"
+#include "resources/ShaderCache.h"
+#include "resources/Texture2DCache.h"
+#include "resources/TextureCubeCache.h"

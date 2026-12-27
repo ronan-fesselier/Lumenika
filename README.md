@@ -76,6 +76,7 @@ lumenika/
 │   │   │   ├── GlDefinitions.h   # All GL constants
 │   │   │   └── GlTypes.h         # Core GL type aliases (GLuint, GLfloat, etc.), GLsync and GLDEBUGPROC
 │   │   ├── mesh/                 # GPU-side mesh wrapper (VAO/VBO/EBO setup, instance attribute streams)
+│   │   ├── resources/            # Handle-keyed caches for GL resources (samplers, meshes, shaders, textures)
 │   │   └── pipeline/             # High-level framebuffer/render target wrapper
 │   ├── math/
 │   │   ├── Math.h                # Math umbrella header

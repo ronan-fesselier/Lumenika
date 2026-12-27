@@ -55,6 +55,10 @@
 
 - `RenderTarget`: high-level framebuffer wrapper with single output texture and depth/depth-stencil support
 
+##### resources
+
+- `SamplerCache`, `MeshCache`, `ShaderCache`, `Texture2DCache`, `TextureCubeCache`: handle-keyed caches built on `gfx::ResourceCache`, each validating its upload/create contract before caching
+
 #### Math
 
 - `lumenika::math` interface target
@@ -94,6 +98,8 @@
 - `gl/core/tests_Sampler`: validates magnification filter rejection guard
 
 - `gl/mesh/tests_Mesh`: validates Mesh::create() rejection guards and move semantics
+
+- `gl/resources/tests_ResourceCaches`: validates default-empty state and contract-failure rejection for `SamplerCache`, `Texture2DCache`, `TextureCubeCache`, `MeshCache` and `ShaderCache`
 
 - `math/tests_Mat4`: validates matrix identity/transform/projection/view helpers and matrix multiplication behavior
 - `math/tests_Vec3`: validates length, dot/cross, normalization, and vector subtraction helpers
