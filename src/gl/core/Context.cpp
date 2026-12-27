@@ -109,6 +109,18 @@ namespace lmnk::gl
                 "GL_MAX_UNIFORM_BUFFER_BINDINGS");
             queryLimit(
                 f, GL_MAX_UNIFORM_BLOCK_SIZE, s_instance.m_maxUniformBlockSize, 16384, "GL_MAX_UNIFORM_BLOCK_SIZE");
+            queryLimit(
+                f,
+                GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS,
+                s_instance.m_maxShaderStorageBufferBindings,
+                8,
+                "GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS");
+            queryLimit(
+                f,
+                GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT,
+                s_instance.m_shaderStorageBufferOffsetAlignment,
+                256,
+                "GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT");
         }
 
         {
@@ -127,6 +139,21 @@ namespace lmnk::gl
                         "GL_MAX_UNIFORM_BUFFER_BINDINGS (%d) on this context\n",
                         binding,
                         s_instance.m_maxUniformBufferBindings);
+                }
+            }
+        }
+
+        {
+            for (unsigned int binding : { gfx::SsboBindings::PUNCTUAL_LIGHTS_BLOCK })
+            {
+                if (binding >= static_cast<unsigned int>(s_instance.m_maxShaderStorageBufferBindings))
+                {
+                    std::fprintf(
+                        stderr,
+                        "[lumenika::gl] WARNING: Context::initialize(): SsboBindings constant (%u) exceeds "
+                        "GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS (%d) on this context\n",
+                        binding,
+                        s_instance.m_maxShaderStorageBufferBindings);
                 }
             }
         }

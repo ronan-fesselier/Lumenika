@@ -119,6 +119,20 @@ namespace lmnk::gl
          */
         [[nodiscard]] int maxUniformBlockSize() const noexcept { return m_maxUniformBlockSize; }
 
+        /**
+         * \brief Returns the maximum number of indexed shader storage buffer binding points.
+         */
+        [[nodiscard]] int maxShaderStorageBufferBindings() const noexcept { return m_maxShaderStorageBufferBindings; }
+
+        /**
+         * \brief Returns the required byte alignment for offsets passed to indexed shader storage buffer
+         *        range bindings.
+         */
+        [[nodiscard]] int shaderStorageBufferOffsetAlignment() const noexcept
+        {
+            return m_shaderStorageBufferOffsetAlignment;
+        }
+
     private:
         static thread_local Context s_instance;
 
@@ -139,5 +153,7 @@ namespace lmnk::gl
         int m_maxVertexAttribs = 16;
         int m_maxUniformBufferBindings = 36;
         int m_maxUniformBlockSize = 16384;
+        int m_maxShaderStorageBufferBindings = 8;
+        int m_shaderStorageBufferOffsetAlignment = 256;
     };
 } // namespace lmnk::gl
