@@ -47,6 +47,7 @@ target_include_directories(lumenika-gl
 target_link_libraries(lumenika-gl
     PUBLIC
         OpenGL::GL
+        lumenika::gfx
     PRIVATE
         lumenika::warnings
 )

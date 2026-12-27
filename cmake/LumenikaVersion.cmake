@@ -22,4 +22,13 @@ if(WIN32)
         "${CMAKE_CURRENT_BINARY_DIR}/gl/Lumenika.rc"
         @ONLY
     )
+
+    set(LUMENIKA_RC_FILE_DESCRIPTION  "C++20 backend-neutral graphics data layer")
+    set(LUMENIKA_RC_INTERNAL_NAME     "lumenika-gfx")
+    set(LUMENIKA_RC_ORIGINAL_FILENAME "lumenika-gfx.dll")
+    configure_file(
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/Lumenika.rc.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/gfx/Lumenika.rc"
+        @ONLY
+    )
 endif()

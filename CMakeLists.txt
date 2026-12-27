@@ -81,6 +81,10 @@ include(LumenikaWarnings)
 
 include(LumenikaVersion)
 
+include(LumenikaGfxSources)
+include(LumenikaGfxTarget)
+include(LumenikaGfxExport)
+
 include(LumenikaGlThirdParty)
 include(LumenikaGlSources)
 include(LumenikaGlTarget)

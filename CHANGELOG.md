@@ -12,6 +12,11 @@
 
 - `VertexLayout`: descriptor for vertex attribute formats and stride/offset metadata
 
+##### mesh
+
+- `MeshData`: CPU-side packed mesh container (`vertices`, `indices`, `layout`)
+- `Primitive`: mesh generators (`cube`, `uvSphere`, `plane`, `quad`) with tangent-ready layouts for lit primitives
+
 ##### shaders
 
 - `Uniforms`: typed helper aliases for scalar/vector/matrix uniform values, plus `Uniform` variant over all supported types
@@ -68,6 +73,8 @@
 #### Tests
 
 - `gfx/buffers/tests_VertexLayout`: validates component count/size/integer classification and attribute offset packing
+- `gfx/mesh/tests_MeshData`: validates vertex/index byte-size derivation and data copying
+- `gfx/mesh/tests_Primitive`: validates generated primitive vertex/index counts and in-range indices
 
 - `gl/core/tests_Functions`: verifies GL binding mappings and wrapper-to-pointer consistency
 - `gl/core/tests_Texture2D`: validates format rejection and allocate guard conditions

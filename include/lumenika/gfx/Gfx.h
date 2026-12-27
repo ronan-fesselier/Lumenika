@@ -9,6 +9,10 @@
 
 #include "buffers/VertexLayout.h"
 
+#include "mesh/MeshData.h"
+#include "mesh/MeshIndexType.h"
+#include "mesh/Primitive.h"
+
 #include "shaders/Uniforms.h"
 
 #include "Pad.h"
