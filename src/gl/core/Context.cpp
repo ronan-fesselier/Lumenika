@@ -1,5 +1,7 @@
 #include "lumenika/gl/core/Context.h"
 
+#include "lumenika/gfx/pipeline/Bindings.h"
+
 #include "Platform.h"
 
 #include <cstdio>
@@ -107,6 +109,26 @@ namespace lmnk::gl
                 "GL_MAX_UNIFORM_BUFFER_BINDINGS");
             queryLimit(
                 f, GL_MAX_UNIFORM_BLOCK_SIZE, s_instance.m_maxUniformBlockSize, 16384, "GL_MAX_UNIFORM_BLOCK_SIZE");
+        }
+
+        {
+            for (unsigned int binding : { gfx::UboBindings::CAMERA_BLOCK,
+                                          gfx::UboBindings::AMBIENT_LIGHT_BLOCK,
+                                          gfx::UboBindings::DIRECTIONAL_LIGHT_BLOCK,
+                                          gfx::UboBindings::SHADOW_MATRICES_BLOCK,
+                                          gfx::UboBindings::SHADOW_DEPTH_BLOCK,
+                                          gfx::UboBindings::MATERIAL_BLOCK })
+            {
+                if (binding >= static_cast<unsigned int>(s_instance.m_maxUniformBufferBindings))
+                {
+                    std::fprintf(
+                        stderr,
+                        "[lumenika::gl] WARNING: Context::initialize(): UboBindings constant (%u) exceeds "
+                        "GL_MAX_UNIFORM_BUFFER_BINDINGS (%d) on this context\n",
+                        binding,
+                        s_instance.m_maxUniformBufferBindings);
+                }
+            }
         }
 
         return s_instance.m_initialized;

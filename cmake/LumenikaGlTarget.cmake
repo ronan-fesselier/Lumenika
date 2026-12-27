@@ -14,6 +14,7 @@ find_package(OpenGL REQUIRED)
 
 add_library(lumenika-gl
     ${LUMENIKA_GL_CORE_SOURCES}
+    ${LUMENIKA_GL_MATERIAL_SOURCES}
     ${LUMENIKA_GL_MESH_SOURCES}
     ${LUMENIKA_GL_PIPELINE_SOURCES}
 )

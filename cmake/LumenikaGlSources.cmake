@@ -44,6 +44,10 @@ set(LUMENIKA_GL_CORE_SOURCES
     src/gl/core/textures/TextureCube.cpp
 )
 
+set(LUMENIKA_GL_MATERIAL_SOURCES
+    src/gl/material/Material.cpp
+)
+
 set(LUMENIKA_GL_MESH_SOURCES
     src/gl/mesh/Mesh.cpp
 )

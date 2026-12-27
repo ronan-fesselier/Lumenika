@@ -132,6 +132,45 @@ TEST_SUITE("MeshCache - structural")
     }
 }
 
+TEST_SUITE("MaterialCache - structural")
+{
+    TEST_CASE("Default MaterialCache is empty")
+    {
+        MaterialCache cache;
+        CHECK(cache.empty());
+        CHECK(cache.size() == 0);
+    }
+
+    TEST_CASE("Get on unknown handle returns nullptr")
+    {
+        MaterialCache cache;
+        CHECK(cache.get(MaterialHandle{}) == nullptr);
+        CHECK(cache.get(MaterialHandle{ 999 }) == nullptr);
+    }
+
+    TEST_CASE("Contains returns false for unknown handle")
+    {
+        MaterialCache cache;
+        CHECK(!cache.contains(MaterialHandle{}));
+        CHECK(!cache.contains(MaterialHandle{ 1 }));
+    }
+
+    TEST_CASE("Remove returns false on empty cache")
+    {
+        MaterialCache cache;
+        CHECK(!cache.remove(MaterialHandle{ 1 }));
+    }
+
+    TEST_CASE("create rejects an invalid shader handle and keeps cache empty")
+    {
+        MaterialCache cache;
+
+        const MaterialHandle handle = cache.create(ShaderHandle{}, RenderState{});
+        CHECK_FALSE(handle.isValid());
+        CHECK(cache.empty());
+    }
+}
+
 TEST_SUITE("ShaderCache - structural")
 {
     TEST_CASE("Default ShaderCache is empty")
