@@ -68,7 +68,7 @@ lumenika/
 │   ├── gl/
 │   │   ├── Gl.h                  # Core OpenGL API entry point
 │   │   ├── core/
-│   │   │   ├── buffers/          # Buffer wrappers
+│   │   │   ├── buffers/          # Buffer objects (VBO/SSBO/UBO wrappers)
 │   │   │   ├── functions/        # Per-version function classes (Functions_1_0.h-Functions_4_6.h)
 │   │   │   ├── shaders/          # Shader program wrapper
 │   │   │   ├── textures/         # Sampler and texture wrappers
