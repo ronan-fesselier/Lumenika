@@ -19,4 +19,6 @@
 #include "core/Context.h"
 #include "core/GlDefinitions.h"
 
+#include "mesh/Mesh.h"
+
 #include "pipeline/RenderTarget.h"

@@ -74,6 +74,7 @@ lumenika/
 │   │   │   ├── Functions.h       # Full OpenGL 1.0-4.6 C++ wrapper
 │   │   │   ├── GlDefinitions.h   # All GL constants
 │   │   │   └── GlTypes.h         # Core GL type aliases (GLuint, GLfloat, etc.), GLsync and GLDEBUGPROC
+│   │   ├── mesh/                 # GPU-side mesh wrapper (VAO/VBO/EBO setup, instance attribute streams)
 │   │   └── pipeline/             # High-level framebuffer/render target wrapper
 │   ├── math/
 │   │   ├── Math.h                # Math umbrella header

@@ -42,6 +42,10 @@
 - `Sampler`: RAII wrapper for OpenGL sampler objects (filter, wrap, compare, and border color state independent from textures)
 - `UniformBuffer<T>`: typed UBO wrapper for single value upload and indexed binding (std140)
 
+##### mesh
+
+- `Mesh`: runtime wrapper for vertex/index GPU buffers, VAO setup, and optional instance attribute streams
+
 ##### pipeline
 
 - `RenderTarget`: high-level framebuffer wrapper with single output texture and depth/depth-stencil support
@@ -82,6 +86,8 @@
 - `gl/core/tests_Renderbuffer`: validates renderbuffer allocation and format rejection guards
 - `gl/core/tests_TextureCube`: validates non-square face rejection and unsupported upload format guards
 - `gl/core/tests_Sampler`: validates magnification filter rejection guard
+
+- `gl/mesh/tests_Mesh`: validates Mesh::create() rejection guards and move semantics
 
 - `math/tests_Mat4`: validates matrix identity/transform/projection/view helpers and matrix multiplication behavior
 - `math/tests_Vec3`: validates length, dot/cross, normalization, and vector subtraction helpers
