@@ -24,6 +24,7 @@
 
 #include "mesh/Mesh.h"
 
+#include "pipeline/RenderResources.h"
 #include "pipeline/RenderState.h"
 #include "pipeline/RenderTarget.h"
 

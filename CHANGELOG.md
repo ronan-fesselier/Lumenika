@@ -69,6 +69,7 @@
 
 - `RenderTarget`: high-level framebuffer wrapper with single output texture and depth/depth-stencil support
 - `applyRenderState()`: maps a backend-neutral `gfx::RenderState` onto the active OpenGL context
+- `RenderResources`: non-owning bundle of mesh/material/shader/texture/sampler caches used to resolve queued `gfx::RenderCommand` handles
 
 ##### resources
 
