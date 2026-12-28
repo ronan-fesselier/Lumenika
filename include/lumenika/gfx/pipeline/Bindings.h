@@ -20,6 +20,9 @@ namespace lmnk::gfx
         static constexpr unsigned int SHADOW_MATRICES_BLOCK    = 3;  ///< ShadowMatrices UBO
         static constexpr unsigned int SHADOW_DEPTH_BLOCK       = 4;  ///< ShadowDepth UBO
 
+        // Per-draw
+        static constexpr unsigned int OBJECT_BLOCK             = 8;  ///< Per-draw model/normal matrix block
+
         // Per-material
         static constexpr unsigned int MATERIAL_BLOCK           = 16; ///< Material::GpuData (base color, specular, shininess)
     };

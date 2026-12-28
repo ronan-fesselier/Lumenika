@@ -70,6 +70,9 @@
 - `RenderTarget`: high-level framebuffer wrapper with single output texture and depth/depth-stencil support
 - `applyRenderState()`: maps a backend-neutral `gfx::RenderState` onto the active OpenGL context
 - `RenderResources`: non-owning bundle of mesh/material/shader/texture/sampler caches used to resolve queued `gfx::RenderCommand` handles
+- `RenderPass`: GL intermediate base casting `gfx::RenderPass`'s opaque backend context to a typed `RenderResources&`
+- `ObjectBlock`: per-draw std140 UBO payload (model and normal matrices) bound at `gfx::UboBindings::OBJECT_BLOCK`
+- `GeometryPass`: owns its own `gfx::RenderQueue` (`submit()`/`clearQueue()`), resolves and draws each queued `gfx::RenderCommand`, uploading a fresh `ObjectBlock` per draw so materials shared across commands never clobber each other's transform.
 
 ##### resources
 
@@ -120,6 +123,7 @@
 - `gl/mesh/tests_Mesh`: validates Mesh::create() rejection guards and move semantics
 
 - `gl/pipeline/tests_RenderState`: validates default state values and enum-to-GL-constant mappings
+- `gl/pipeline/tests_GeometryPass`: validates name/enabled state and that execute() on an uninitialized pass is a no-op
 
 - `gl/resources/tests_ResourceCaches`: validates default-empty state and contract-failure rejection for `SamplerCache`, `Texture2DCache`, `TextureCubeCache`, `MeshCache`, `MaterialCache`, and `ShaderCache`
 
