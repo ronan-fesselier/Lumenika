@@ -53,6 +53,7 @@ endif()
 add_library(lumenika-samples-common SHARED
     ${LUMENIKA_SAMPLES_APP_SRC}
     ${CMAKE_CURRENT_SOURCE_DIR}/app/src/StbImageImpl.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/app/src/ObjLoader.cpp
 )
 add_library(lumenika::samples::common ALIAS lumenika-samples-common)
 
@@ -65,6 +66,8 @@ target_include_directories(lumenika-samples-common
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/app/3rdParty
+    PRIVATE
+        ${PROJECT_SOURCE_DIR}/src/gfx/mesh
 )
 
 target_link_libraries(lumenika-samples-common
@@ -169,5 +172,15 @@ lumenika_embed_resources(
     NAMESPACE       lmnk::samples::textures
     REGISTRY_NAME   embedded_textures
     PATTERN         "*.jpg" "*.png"
+    RECURSE
+)
+
+lumenika_embed_resources(
+    TARGET          lumenika-samples-common
+    RESOURCE_DIR    ${CMAKE_CURRENT_SOURCE_DIR}/app/resources/models
+    OUTPUT_DIR      ${CMAKE_BINARY_DIR}/gen/samples/models
+    NAMESPACE       lmnk::samples::models
+    REGISTRY_NAME   embedded_objects
+    PATTERN         "*.obj" "*.jpg" "*.png"
     RECURSE
 )
