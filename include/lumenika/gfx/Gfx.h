@@ -14,6 +14,7 @@
 #include "mesh/Primitive.h"
 
 #include "pipeline/Bindings.h"
+#include "pipeline/RenderMode.h"
 #include "pipeline/RenderState.h"
 
 #include "resources/Handle.h"
