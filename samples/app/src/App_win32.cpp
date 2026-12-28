@@ -485,6 +485,7 @@ namespace lmnk::samples
         std::fprintf(stdout, "Max combined texture units: %d\n", ctxInfo.maxCombinedTextureImageUnits());
         std::fprintf(stdout, "Max vertex attribs        : %d\n", ctxInfo.maxVertexAttribs());
         std::fprintf(stdout, "Max color attachments     : %d\n", ctxInfo.maxColorAttachments());
+        std::fprintf(stdout, "Max patch vertices        : %d\n", ctxInfo.maxPatchVertices());
         std::fprintf(stdout, "Max UBO bindings          : %d\n", ctxInfo.maxUniformBufferBindings());
         std::fprintf(stdout, "Max uniform block size    : %d\n", ctxInfo.maxUniformBlockSize());
         std::fprintf(stdout, "Max SSBO bindings         : %d\n", ctxInfo.maxShaderStorageBufferBindings());

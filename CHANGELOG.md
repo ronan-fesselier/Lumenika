@@ -151,6 +151,7 @@
 - `basic/material-pipeline`: 3 objects sharing one shader with per-object material state and textures
 - `basic/punctual-shadow`: point + spot shadow mapping with a geometry-shader layered cube-map depth pass
 - `basic/model-import`: embedded OBJ model import with diffuse, normal, and specular texture maps
+- `basic/tessellation`: dynamic triangle patch tessellation sample using vertex + tessellation + fragment shaders
 
 ### Changed
 
