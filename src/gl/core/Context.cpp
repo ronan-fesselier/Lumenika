@@ -92,6 +92,7 @@ namespace lmnk::gl
             s_instance.m_renderer = rendererStr ? reinterpret_cast<const char*>(rendererStr) : "";
 
             queryLimit(f, GL_MAX_COLOR_ATTACHMENTS, s_instance.m_maxColorAttachments, 8, "GL_MAX_COLOR_ATTACHMENTS");
+            queryLimit(f, GL_MAX_PATCH_VERTICES, s_instance.m_maxPatchVertices, 1, "GL_MAX_PATCH_VERTICES");
             queryLimit(
                 f, GL_MAX_TEXTURE_IMAGE_UNITS, s_instance.m_maxTextureImageUnits, 16, "GL_MAX_TEXTURE_IMAGE_UNITS");
             queryLimit(
