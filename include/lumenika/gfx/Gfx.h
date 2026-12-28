@@ -13,6 +13,7 @@
 #include "mesh/MeshIndexType.h"
 #include "mesh/Primitive.h"
 
+#include "pipeline/passes/RenderPass.h"
 #include "pipeline/Bindings.h"
 #include "pipeline/RenderCommand.h"
 #include "pipeline/RenderMode.h"

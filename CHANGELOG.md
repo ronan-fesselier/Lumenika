@@ -24,6 +24,7 @@
 - `RenderMode`: backend-neutral primitive topology enum (points, lines, triangles, adjacency variants, patches) used for draw calls
 - `RenderCommand`: backend-neutral draw submission (mesh/material handles, transform, topology), resolved only at submit time
 - `RenderQueue`: accumulates `RenderCommand` submissions and sorts them by material then mesh to minimize backend state changes
+- `RenderPass`: backend-neutral pass contract (name, enabled state, initialize/begin/execute/end) driven by an opaque backend context pointer
 
 ##### resources
 
@@ -104,6 +105,7 @@
 - `gfx/mesh/tests_Primitive`: validates generated primitive vertex/index counts and in-range indices
 - `gfx/resources/tests_ResourceCache`: validates handle identity/hashing and cache add/get/contains/remove/clear/forEach behavior
 - `gfx/pipeline/tests_RenderQueue`: validates submission order, clear, and material-then-mesh stable sorting
+- `gfx/pipeline/tests_RenderPass`: validates name/enabled state and polymorphic dispatch of the pass lifecycle
 
 - `gl/core/tests_Functions`: verifies GL binding mappings and wrapper-to-pointer consistency
 - `gl/core/tests_Texture2D`: validates format rejection and allocate guard conditions
