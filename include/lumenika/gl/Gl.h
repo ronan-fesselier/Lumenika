@@ -26,7 +26,9 @@
 
 #include "pipeline/passes/GeometryPass.h"
 #include "pipeline/passes/RenderPass.h"
+#include "pipeline/FrameData.h"
 #include "pipeline/ObjectBlock.h"
+#include "pipeline/Renderer.h"
 #include "pipeline/RenderResources.h"
 #include "pipeline/RenderState.h"
 #include "pipeline/RenderTarget.h"

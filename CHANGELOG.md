@@ -73,6 +73,8 @@
 - `RenderPass`: GL intermediate base casting `gfx::RenderPass`'s opaque backend context to a typed `RenderResources&`
 - `ObjectBlock`: per-draw std140 UBO payload (model and normal matrices) bound at `gfx::UboBindings::OBJECT_BLOCK`
 - `GeometryPass`: owns its own `gfx::RenderQueue` (`submit()`/`clearQueue()`), resolves and draws each queued `gfx::RenderCommand`, uploading a fresh `ObjectBlock` per draw so materials shared across commands never clobber each other's transform.
+- `FrameData`: per-frame camera/ambient/directional light payloads uploaded once by `Renderer`
+- `Renderer`: orchestrates an ordered list of `RenderPass`es, lazily initializing each pass and uploading `FrameData` once per frame before calling `begin()`/`execute()`/`end()` on every enabled pass
 
 ##### resources
 
