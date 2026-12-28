@@ -8,6 +8,7 @@
 
 add_library(lumenika-gfx
     ${LUMENIKA_GFX_MESH_SOURCES}
+    ${LUMENIKA_GFX_PIPELINE_SOURCES}
 )
 add_library(lumenika::gfx ALIAS lumenika-gfx)
 
