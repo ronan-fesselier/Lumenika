@@ -5,6 +5,7 @@
 #include <stb/stb_image.h>
 
 #include <embedded_textures.h>
+#include <embedded_objects.h>
 
 #include <cstdio>
 
@@ -14,6 +15,10 @@ namespace lmnk::samples
     inline gl::Texture2D loadEmbeddedTexture(const char* name, bool flipY = true, bool srgb = false)
     {
         const auto* res = lmnk::samples::textures::find(name);
+        if (!res)
+        {
+            res = lmnk::samples::models::find(name);
+        }
         if (!res)
         {
             std::fprintf(
