@@ -19,7 +19,7 @@
 
 ##### pipeline
 
-- `RenderState`: backend-neutral fixed-function render state descriptor (depth test/write, blending, face culling, color write mask, polygon offset)
+- `RenderState`: backend-neutral fixed-function render state descriptor (depth test/write, blending, face culling, color write mask, polygon offset), with `opaque()`/`transparent()` presets
 - `UboBindings`, `SsboBindings`, `TextureBindings`, `PipelineLimits`: shared UBO/SSBO/texture-unit binding conventions used by the pipeline, materials, and shaders
 - `RenderMode`: backend-neutral primitive topology enum (points, lines, triangles, adjacency variants, patches) used for draw calls
 - `RenderCommand`: backend-neutral draw submission (mesh/material handles, transform, topology), resolved only at submit time

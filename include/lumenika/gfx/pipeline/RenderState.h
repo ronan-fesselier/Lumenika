@@ -5,6 +5,8 @@
  * \brief Declares the fixed-function render state description applied before draw calls.
  */
 
+#include <GfxExport.h>
+
 namespace lmnk::gfx
 {
     /**
@@ -111,5 +113,15 @@ namespace lmnk::gfx
 
         bool operator==(const RenderState&) const = default;
         bool operator!=(const RenderState&) const = default;
+
+        /**
+         * \brief Returns the default opaque rendering preset.
+         */
+        static LUMENIKA_GFX_API RenderState opaque();
+
+        /**
+         * \brief Returns the default alpha-blended transparent rendering preset.
+         */
+        static LUMENIKA_GFX_API RenderState transparent();
     };
 } // namespace lmnk::gfx

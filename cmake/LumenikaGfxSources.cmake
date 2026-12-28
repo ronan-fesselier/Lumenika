@@ -8,4 +8,5 @@ set(LUMENIKA_GFX_MESH_SOURCES
 
 set(LUMENIKA_GFX_PIPELINE_SOURCES
     src/gfx/pipeline/RenderQueue.cpp
+    src/gfx/pipeline/RenderState.cpp
 )
