@@ -165,6 +165,23 @@ lumenika_download_assets(
         ff0aa54d15b7c69fc6fae738f943854950a67afd7b1a4e297809668b2380e055
 )
 
+lumenika_download_assets(
+    DIR      "${CMAKE_CURRENT_SOURCE_DIR}/app/resources/models/obj/backpack"
+    BASE_URL "https://raw.githubusercontent.com/JoeyDeVries/LearnOpenGL/66d51ae6681f43cfc3729ee0f2ed293569695505/resources/objects/backpack"
+    FILES
+        backpack.obj
+        diffuse.jpg
+        normal.png
+        specular.jpg
+        source_attribution.txt
+    HASHES
+        8d3253f4032314c72353b79cbe589ec5751f50c294668cfd55fe70988e1d64ea
+        bbac15f06974d2ff27ea3aa3c4c555025b4d90bef533a23bd6c89630efc8f582
+        d4a2f93658af8c4881cfa6ac329993879adfb7b3ce48000a3928f20593a9908d
+        0910fcd8e7d84b8891c054ec03da32aae4bf242a8ce2271b62a09d90edfbf828
+        5ea1cde488972d0092e453083e255ec0cec1b36a8abedc76a218639a89b5a8e7
+)
+
 lumenika_embed_resources(
     TARGET          lumenika-samples-common
     RESOURCE_DIR    ${CMAKE_CURRENT_SOURCE_DIR}/app/resources/textures
