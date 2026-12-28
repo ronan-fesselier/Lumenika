@@ -3,7 +3,6 @@
 
 #include <lumenika/Lumenika.h>
 
-#include <algorithm>
 #include <cstdio>
 #include <optional>
 
@@ -25,8 +24,11 @@ static constexpr const char* VERT_SRC = R"glsl(
     out vec2 vUV;
     out mat3 vTBN;
 
-    uniform mat4 uModel;
-    uniform mat3 uNormalMatrix;
+    // binding = gfx::UboBindings::OBJECT_BLOCK
+    layout(std140, binding = 8) uniform ObjectBlock {
+        mat4 model;
+        mat4 normalMatrix; // upper-left 3x3 used, read as mat3(...)
+    } object;
 
     layout(std140, binding = 0) uniform CameraBlock {
         mat4 view;
@@ -40,13 +42,14 @@ static constexpr const char* VERT_SRC = R"glsl(
 
     void main()
     {
-        vec4 worldPos = uModel * vec4(aPosition, 1.0);
+        vec4 worldPos = object.model * vec4(aPosition, 1.0);
         gl_Position   = camera.viewProj * worldPos;
         vFragPosWS    = worldPos.xyz;
         vUV           = aUV;
 
-        vec3 N = normalize(uNormalMatrix * aNormal);
-        vec3 T = normalize(uNormalMatrix * aTangent.xyz);
+        mat3 normalMatrix = mat3(object.normalMatrix);
+        vec3 N = normalize(normalMatrix * aNormal);
+        vec3 T = normalize(normalMatrix * aTangent.xyz);
         T      = normalize(T - dot(T, N) * N);
         vec3 B = cross(N, T) * aTangent.w;
         vTBN   = mat3(T, B, N);
@@ -131,7 +134,13 @@ struct Scene
     gl::ShaderCache shaderCache;
     gl::MeshCache meshCache;
     gl::Texture2DCache textureCache;
+    gl::TextureCubeCache textureCubeCache;
+    gl::SamplerCache samplerCache;
     gl::MaterialCache materialCache;
+    std::optional<gl::RenderResources> renderResources;
+
+    gl::Renderer renderer;
+    gl::GeometryPass* geometryPass = nullptr;
 
     gfx::ShaderHandle shaderHandle;
 
@@ -151,10 +160,6 @@ struct Scene
     gfx::MaterialHandle sphereMaterial; // brickwall  + white tint + shininess 128
     gfx::MaterialHandle quadMaterial;   // no texture + red tint   + shininess 256
 
-    gl::UniformBuffer<scene::Camera::GpuData> cameraUbo;
-    gl::UniformBuffer<scene::AmbientLight::GpuData> ambientUbo;
-    gl::UniformBuffer<scene::DirectionalLight::GpuData> dirLightUbo;
-
     scene::OrbitCamera orbitCamera;
 
     bool middleDown = false;
@@ -165,37 +170,6 @@ struct Scene
 
     bool ready = false;
 };
-
-static void drawObject(
-    gl::Mesh* mesh,
-    gl::Material* mat,
-    const math::Mat4& model,
-    gl::ShaderCache& shaderCache,
-    gl::Texture2DCache& textureCache,
-    const gl::Functions& funcs)
-{
-    if (!mesh || !mat)
-    {
-        return;
-    }
-
-    gfx::UniformMat4 modelArr;
-    std::copy(model.data(), model.data() + modelArr.size(), modelArr.begin());
-    mat->setUniform("uModel", modelArr);
-
-    math::Mat3 normalMatrix;
-    math::mat3InverseTranspose(normalMatrix, model);
-    gfx::UniformMat3 normalMatrixArr;
-    std::copy(normalMatrix.data(), normalMatrix.data() + normalMatrixArr.size(), normalMatrixArr.begin());
-    mat->setUniform("uNormalMatrix", normalMatrixArr);
-
-    mat->bind(shaderCache, textureCache);
-
-    mesh->bind();
-    const auto idxType = mesh->indexType() == gfx::MeshIndexType::UInt16 ? gl::UNSIGNED_SHORT : gl::UNSIGNED_INT;
-    funcs.glDrawElements(gl::TRIANGLES, static_cast<GLsizei>(mesh->indexCount()), idxType, nullptr);
-    mesh->unbind();
-}
 
 int main()
 {
@@ -271,23 +245,15 @@ int main()
                 mat->setMaterialBlock(block);
             }
 
-            // UBOs
-            scene->cameraUbo.bind(gfx::UboBindings::CAMERA_BLOCK);
-            scene->ambientUbo.bind(gfx::UboBindings::AMBIENT_LIGHT_BLOCK);
-            scene->dirLightUbo.bind(gfx::UboBindings::DIRECTIONAL_LIGHT_BLOCK);
+            scene->renderResources.emplace(gl::RenderResources{ scene->meshCache,
+                                                                scene->materialCache,
+                                                                scene->shaderCache,
+                                                                scene->textureCache,
+                                                                scene->textureCubeCache,
+                                                                scene->samplerCache });
 
-            scene::DirectionalLight dirLight;
-            dirLight.direction[0] = -0.3f;
-            dirLight.direction[1] = -0.5f;
-            dirLight.direction[2] = -0.8f;
-            dirLight.color[0] = dirLight.color[1] = dirLight.color[2] = 1.f;
-            dirLight.intensity = 1.2f;
-            scene->dirLightUbo.upload(dirLight.toGpuData());
-
-            scene::AmbientLight ambient;
-            ambient.color[0] = ambient.color[1] = ambient.color[2] = 1.f;
-            ambient.intensity = 0.45f;
-            scene->ambientUbo.upload(ambient.toGpuData());
+            scene->geometryPass = scene->renderer.createPass<gl::GeometryPass>("Geometry");
+            const bool rendererReady = scene->renderer.initialize(*scene->renderResources);
 
             scene->orbitCamera.distance = 7.f;
             scene->orbitCamera.target[1] = 0.3f;
@@ -297,12 +263,12 @@ int main()
                 return tex != nullptr && tex->isValid();
             };
 
-            scene->ready = scene->shaderHandle.isValid() && scene->cubeHandle.isValid() &&
+            scene->ready = rendererReady && scene->shaderHandle.isValid() && scene->cubeHandle.isValid() &&
                            scene->sphereHandle.isValid() && scene->quadHandle.isValid() &&
                            scene->cubeMaterial.isValid() && scene->sphereMaterial.isValid() &&
                            scene->quadMaterial.isValid() && isValidTexture(scene->toyboxDiffuseHandle) &&
                            isValidTexture(scene->toyboxNormalHandle) && isValidTexture(scene->brickDiffuseHandle) &&
-                           isValidTexture(scene->brickNormalHandle);
+                           isValidTexture(scene->brickNormalHandle) && scene->geometryPass != nullptr;
 
             if (!scene->ready)
             {
@@ -325,48 +291,48 @@ int main()
             funcs.glClearColor(0.08f, 0.10f, 0.14f, 1.0f);
             funcs.glClear(gl::COLOR_BUFFER_BIT | gl::DEPTH_BUFFER_BIT);
 
-            const auto gpuCam = scene->orbitCamera.toGpuData(
+            gl::FrameData frame;
+            frame.camera = scene->orbitCamera.toGpuData(
                 0.785f, static_cast<float>(width) / static_cast<float>(height), 0.1f, 100.f);
-            scene->cameraUbo.upload(gpuCam);
+
+            scene::AmbientLight ambient;
+            ambient.color[0] = ambient.color[1] = ambient.color[2] = 1.f;
+            ambient.intensity = 0.45f;
+            frame.ambientLight = ambient.toGpuData();
+
+            scene::DirectionalLight dirLight;
+            dirLight.direction[0] = -0.3f;
+            dirLight.direction[1] = -0.5f;
+            dirLight.direction[2] = -0.8f;
+            dirLight.color[0] = dirLight.color[1] = dirLight.color[2] = 1.f;
+            dirLight.intensity = 1.2f;
+            frame.directionalLight = dirLight.toGpuData();
+
+            scene->geometryPass->clearQueue();
 
             // Left: cube (toybox)
-            {
-                math::Mat4 model;
-                math::mat4Translate(model, -2.8f, 0.f, 0.f);
-                drawObject(
-                    scene->meshCache.get(scene->cubeHandle),
-                    scene->materialCache.get(scene->cubeMaterial),
-                    model,
-                    scene->shaderCache,
-                    scene->textureCache,
-                    funcs);
-            }
+            gfx::RenderCommand cubeCmd;
+            cubeCmd.mesh = scene->cubeHandle;
+            cubeCmd.material = scene->cubeMaterial;
+            math::mat4Translate(cubeCmd.transform, -2.8f, 0.f, 0.f);
+            scene->geometryPass->submit(cubeCmd);
 
             // Center: sphere (brickwall)
-            {
-                math::Mat4 model;
-                math::mat4Translate(model, 0.f, 0.f, 0.f);
-                drawObject(
-                    scene->meshCache.get(scene->sphereHandle),
-                    scene->materialCache.get(scene->sphereMaterial),
-                    model,
-                    scene->shaderCache,
-                    scene->textureCache,
-                    funcs);
-            }
+            gfx::RenderCommand sphereCmd;
+            sphereCmd.mesh = scene->sphereHandle;
+            sphereCmd.material = scene->sphereMaterial;
+            math::mat4Translate(sphereCmd.transform, 0.f, 0.f, 0.f);
+            scene->geometryPass->submit(sphereCmd);
 
             // Right: quad (red, no texture)
-            {
-                math::Mat4 model;
-                math::mat4Translate(model, 2.8f, 0.f, 0.f);
-                drawObject(
-                    scene->meshCache.get(scene->quadHandle),
-                    scene->materialCache.get(scene->quadMaterial),
-                    model,
-                    scene->shaderCache,
-                    scene->textureCache,
-                    funcs);
-            }
+            gfx::RenderCommand quadCmd;
+            quadCmd.mesh = scene->quadHandle;
+            quadCmd.material = scene->quadMaterial;
+            math::mat4Translate(quadCmd.transform, 2.8f, 0.f, 0.f);
+            scene->geometryPass->submit(quadCmd);
+
+            scene->renderer.setFrameData(frame);
+            scene->renderer.render();
         },
 
         // onShutdown

@@ -160,7 +160,7 @@
 - `basic/instanced-static`: draws a large grid of static spheres in one call from a single per-instance attribute upload
 - `basic/instanced-dynamic`: draws many animated spheres in one call, re-uploading per-instance model matrix and color attributes every frame
 - `basic/normal-map`: cube with toybox diffuse and normal map, orbit camera, Blinn-Phong with TBN normal mapping
-- `basic/material-pipeline`: 3 objects sharing one shader with per-object material state and textures
+- `basic/material-pipeline`: 3 objects sharing one shader with per-object material state and textures, drawn through `gl::Renderer`/`gl::GeometryPass`
 - `basic/punctual-shadow`: point + spot shadow mapping with a geometry-shader layered cube-map depth pass
 - `basic/model-import`: embedded OBJ model import with diffuse, normal, and specular texture maps
 - `basic/tessellation`: dynamic triangle patch tessellation sample using vertex + tessellation + fragment shaders
