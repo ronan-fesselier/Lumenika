@@ -76,6 +76,7 @@
 - `GeometryPass`: owns its own `gfx::RenderQueue` (`submit()`/`clearQueue()`), resolves and draws each queued `gfx::RenderCommand`, uploading a fresh `ObjectBlock` per draw so materials shared across commands never clobber each other's transform.
 - `FrameData`: per-frame camera/ambient/directional light payloads uploaded once by `Renderer`
 - `Renderer`: orchestrates an ordered list of `RenderPass`es, lazily initializing each pass and uploading `FrameData` once per frame before calling `begin()`/`execute()`/`end()` on every enabled pass
+- `PresentPass`: fullscreen present pass applying optional ACES filmic tonemapping and gamma correction to one input `Texture2DHandle`, using the embedded `fullscreen.vert`/`passes/present.frag` shaders
 
 ##### resources
 

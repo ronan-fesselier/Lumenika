@@ -25,6 +25,7 @@
 #include "mesh/Mesh.h"
 
 #include "pipeline/passes/GeometryPass.h"
+#include "pipeline/passes/PresentPass.h"
 #include "pipeline/passes/RenderPass.h"
 #include "pipeline/FrameData.h"
 #include "pipeline/ObjectBlock.h"
