@@ -92,9 +92,10 @@ lumenika/
 │       └── lights/               # Light descriptors
 ├── samples/
 │   ├── app/                      # Shared sample framework (X11/GLX and Win32/WGL window + context setup)
-│   ├── basic/                    # Basic sample applications
-│   └── embedded-resource/        # EmbeddedResource.h and the lumenika-resourcegen CLI tool
+│   └── basic/                    # Basic sample applications
 ├── src/                          # Implementation
+├── tools/
+│   └── embedded-resource/        # EmbeddedResource.h and the lumenika-resourcegen CLI tool
 └── tests/                        # Unit tests
 ```
 

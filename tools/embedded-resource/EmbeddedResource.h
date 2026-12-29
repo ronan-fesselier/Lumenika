@@ -11,7 +11,7 @@
 #include <string_view>
 #include <vector>
 
-namespace lmnk::samples::resources
+namespace lmnk::resources
 {
     /**
      * \brief Represents an embedded binary resource.
@@ -57,4 +57,4 @@ namespace lmnk::samples::resources
         return it != std::end(resources) ? &(*it) : nullptr;
     }
 
-} // namespace lmnk::samples::resources
+} // namespace lmnk::resources

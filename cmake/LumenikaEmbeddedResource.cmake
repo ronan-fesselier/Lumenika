@@ -6,17 +6,19 @@
 # Resource generator tool
 #----------------------------------------------
 
-add_executable(lumenika-resourcegen
-    ${CMAKE_CURRENT_LIST_DIR}/../samples/embedded-resource/resourcegen.cpp
-)
+if(NOT TARGET lumenika-resourcegen)
+    add_executable(lumenika-resourcegen
+        ${CMAKE_CURRENT_LIST_DIR}/../tools/embedded-resource/resourcegen.cpp
+    )
 
-set_target_properties(lumenika-resourcegen
-    PROPERTIES
-        CXX_STANDARD          20
-        CXX_STANDARD_REQUIRED ON
-        CXX_EXTENSIONS        OFF
-        DEBUG_POSTFIX         "${LUMENIKA_DEBUG_POSTFIX}"
-)
+    set_target_properties(lumenika-resourcegen
+        PROPERTIES
+            CXX_STANDARD          20
+            CXX_STANDARD_REQUIRED ON
+            CXX_EXTENSIONS        OFF
+            DEBUG_POSTFIX         "${LUMENIKA_DEBUG_POSTFIX}"
+    )
+endif()
 
 #----------------------------------------------
 # CMake helper function
@@ -146,8 +148,8 @@ file(WRITE \"${REGISTRY_H}\"
 
 namespace \${NAMESPACE}
 {
-    const std::vector<lmnk::samples::resources::EmbeddedResource>& all();
-    const lmnk::samples::resources::EmbeddedResource* find(std::string_view name);
+    const std::vector<lmnk::resources::EmbeddedResource>& all();
+    const lmnk::resources::EmbeddedResource* find(std::string_view name);
 } // namespace \${NAMESPACE}
 \")
 
@@ -158,17 +160,17 @@ file(WRITE \"${REGISTRY_CPP}\"
 namespace \${NAMESPACE}
 {
 \${REGISTRY_EXTERNS}
-    const std::vector<lmnk::samples::resources::EmbeddedResource>& all()
+    const std::vector<lmnk::resources::EmbeddedResource>& all()
     {
-        static const std::vector<lmnk::samples::resources::EmbeddedResource> resources = {
+        static const std::vector<lmnk::resources::EmbeddedResource> resources = {
 \${REGISTRY_ENTRIES}
         };
         return resources;
     }
 
-    const lmnk::samples::resources::EmbeddedResource* find(std::string_view name)
+    const lmnk::resources::EmbeddedResource* find(std::string_view name)
     {
-        return lmnk::samples::resources::find(all(), name);
+        return lmnk::resources::find(all(), name);
     }
 } // namespace \${NAMESPACE}
 \")
@@ -191,7 +193,7 @@ namespace \${NAMESPACE}
         target_include_directories(${ARG_TARGET}
             PUBLIC
                 "${ARG_OUTPUT_DIR}"
-                "${CMAKE_CURRENT_LIST_DIR}/../samples/embedded-resource"
+                "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../tools/embedded-resource"
         )
 
         set_target_properties(${ARG_TARGET}
@@ -206,7 +208,7 @@ namespace \${NAMESPACE}
         target_include_directories(${ARG_TARGET}
             PUBLIC
                 "${ARG_OUTPUT_DIR}"
-                "${CMAKE_CURRENT_LIST_DIR}/../samples/embedded-resource"
+                "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../tools/embedded-resource"
         )
     endif()
 

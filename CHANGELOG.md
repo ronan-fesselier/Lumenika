@@ -137,14 +137,16 @@
 - `scene/tests_OrbitCamera`: validates std140 GpuData layout and size, viewProj correctness, and orbit state geometry
 - `scene/tests_Lights`: ambient/directional defaults, raw/typed packing parity, and std140 GPU payload layout checks
 
+#### Tools
+
+- `lumenika-resourcegen` (`tools/embedded-resource/`): CLI tool that converts binary files into C++ `uint8_t[]` arrays with name and size metadata
+- `lmnk::resources::EmbeddedResource` (`tools/embedded-resource/`): lightweight runtime view (`name`, `data`, `size`) with `str()`, `bytes()`, `empty()`, and templated `find()`
+- `lumenika_embed_resources()`: CMake helper that embeds resource directories and auto-generates typed `.h`/`.cpp` registries
+- `lumenika_download_assets()`: CMake helper that downloads and hash-verifies sample asset files on demand
+
 #### Samples
 
 - `lumenika::samples::common` shared library: sample framework with X11/GLX and Win32/WGL backends
-
-- `lumenika-resourcegen`: CLI tool that converts binary files into C++ `uint8_t[]` arrays with name and size metadata
-- `lmnk::samples::resources::EmbeddedResource`: lightweight runtime view (`name`, `data`, `size`) with `str()`, `bytes()`, `empty()`, and templated `find()`
-- `lumenika_embed_resources()`: CMake helper that embeds resource directories and auto-generates typed `.h`/`.cpp` registries
-- `lumenika_download_assets()`: CMake helper that downloads and hash-verifies sample asset files on demand
 
 - `lmnk::samples::Clock`: steady-clock helper for per-frame delta time and total elapsed time
 - `lmnk::samples::loadEmbeddedTexture()`: decodes an embedded image resource via stb_image into a `gl::Texture2D`
