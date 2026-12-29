@@ -77,6 +77,7 @@ target_link_libraries(lumenika-samples-common
 )
 
 add_subdirectory(basic)
+add_subdirectory(direct-rendering)
 
 #----------------------------------------------
 # Embedded resources

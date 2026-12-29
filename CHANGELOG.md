@@ -169,6 +169,8 @@
 - `basic/model-import`: embedded OBJ model import with diffuse, normal, and specular texture maps
 - `basic/tessellation`: dynamic triangle patch tessellation sample using vertex + tessellation + fragment shaders
 
+- `direct-rendering/geometry-pass`: cube + sphere drawn through `gl::GeometryPass` into its own color output, presented via `gl::PresentPass` with ACES filmic tonemap and gamma correction
+
 ### Changed
 
 - NIL

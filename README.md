@@ -94,7 +94,8 @@ lumenika/
 │   └── glsl/                     # GLSL sources embedded into lumenika-gl (lmnk::gl::shaders registry)
 ├── samples/
 │   ├── app/                      # Shared sample framework (X11/GLX and Win32/WGL window + context setup)
-│   └── basic/                    # Basic sample applications
+│   ├── basic/                    # Basic sample applications
+│   └── direct-rendering/         # Samples driving gl::Renderer/RenderPass directly
 ├── src/                          # Implementation
 ├── tools/
 │   └── embedded-resource/        # EmbeddedResource.h and the lumenika-resourcegen CLI tool
