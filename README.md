@@ -90,6 +90,8 @@ lumenika/
 │       ├── Scene.h               # Scene umbrella header
 │       ├── cameras/              # Camera and orbit camera controller
 │       └── lights/               # Light descriptors
+├── resources/
+│   └── glsl/                     # GLSL sources embedded into lumenika-gl (lmnk::gl::shaders registry)
 ├── samples/
 │   ├── app/                      # Shared sample framework (X11/GLX and Win32/WGL window + context setup)
 │   └── basic/                    # Basic sample applications

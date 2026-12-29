@@ -9,6 +9,22 @@
 find_package(OpenGL REQUIRED)
 
 #----------------------------------------------
+# Embedded GLSL shaders
+#----------------------------------------------
+
+include(LumenikaEmbeddedResource)
+
+lumenika_embed_resources(
+    TARGET          lumenika-gl-shaders
+    RESOURCE_DIR    ${CMAKE_CURRENT_SOURCE_DIR}/resources/glsl
+    OUTPUT_DIR      ${CMAKE_BINARY_DIR}/gen/gl/shaders
+    NAMESPACE       lmnk::gl::shaders
+    REGISTRY_NAME   embedded_shaders
+    PATTERN         "*.vert" "*.frag" "*.comp"
+    RECURSE
+)
+
+#----------------------------------------------
 # Library target
 #----------------------------------------------
 
@@ -52,6 +68,7 @@ target_link_libraries(lumenika-gl
         lumenika::gfx
     PRIVATE
         lumenika::warnings
+        lumenika-gl-shaders
 )
 
 #----------------------------------------------

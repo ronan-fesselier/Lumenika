@@ -41,6 +41,7 @@
 
 - Platform support: Linux (GLX) and Windows (WGL)
 - Khronos extension headers fetched during CMake configuration on Windows when missing
+- `lmnk::gl::shaders` registry: GLSL sources (`resources/glsl/`) embedded into `lumenika-gl`
 
 ##### core
 
