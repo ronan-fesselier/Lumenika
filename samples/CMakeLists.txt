@@ -167,6 +167,17 @@ lumenika_download_assets(
 )
 
 lumenika_download_assets(
+    DIR      "${CMAKE_CURRENT_SOURCE_DIR}/app/resources/models/obj/rock"
+    BASE_URL "https://raw.githubusercontent.com/JoeyDeVries/LearnOpenGL/f36653f7366c3eb2d30756e05845b65b1ceb3acb/resources/objects/rock"
+    FILES
+        rock.obj
+        rock.png
+    HASHES
+        0cdeb2c95671b163781ac3ae9bea2e79df887c45eeae99412496c9127a74d22e
+        e0ccb08d27950bbdd6a7ac4e8513e1c0dbcc355c86ce50963f2f2c6b537edd42
+)
+
+lumenika_download_assets(
     DIR      "${CMAKE_CURRENT_SOURCE_DIR}/app/resources/models/obj/backpack"
     BASE_URL "https://raw.githubusercontent.com/JoeyDeVries/LearnOpenGL/66d51ae6681f43cfc3729ee0f2ed293569695505/resources/objects/backpack"
     FILES

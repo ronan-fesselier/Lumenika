@@ -1,27 +1,36 @@
 #include "app/App.h"
+#include "app/ObjLoader.h"
+#include "app/TextureLoader.h"
 
 #include <lumenika/Lumenika.h>
 
+#include <embedded_objects.h>
+
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
+#include <numbers>
 #include <optional>
+#include <random>
+#include <string_view>
 #include <vector>
 
 namespace gl = lmnk::gl;
 namespace gfx = lmnk::gfx;
 namespace scene = lmnk::scene;
 namespace math = lmnk::math;
+namespace smp = lmnk::samples;
 
-// Blinn-Phong shader driven by per-instance mat4 + color.
+// Blinn-Phong shader driven by per-instance mat4 + color, with an optional diffuse texture.
 //
 // Instance transforms are fixed at init time: one StaticDraw upload, then only draw calls per
 // frame. This is where instancing shows its biggest win over per-object draw calls. See
 // instanced-dynamic.cpp for the per-frame update case (setSubData path).
 //
-// The sphere mesh uses 4 per-vertex attributes (position, normal, uv, tangent):
+// Meshes use 4 per-vertex attributes (position, normal, uv, tangent):
 //   location 0: vec3 position
 //   location 1: vec3 normal
-//   location 2: vec2 uv        (not used in this shader, VAO still sets it up)
+//   location 2: vec2 uv
 //   location 3: vec4 tangent   (not used in this shader, VAO still sets it up)
 //
 // Per-instance data starts at location 4, past the mesh's own attribute count:
@@ -34,6 +43,7 @@ static constexpr const char* VERT_SRC = R"glsl(
 
     layout(location = 0) in vec3 aPosition;
     layout(location = 1) in vec3 aNormal;
+    layout(location = 2) in vec2 aUV;
 
     layout(location = 4)  in vec4 aInstCol0;
     layout(location = 5)  in vec4 aInstCol1;
@@ -56,6 +66,7 @@ static constexpr const char* VERT_SRC = R"glsl(
 
     out vec3 vFragPosWS;
     out vec3 vNormalWS;
+    out vec2 vUV;
     out vec3 vColor;
 
     void main()
@@ -67,6 +78,7 @@ static constexpr const char* VERT_SRC = R"glsl(
         gl_Position   = camera.viewProj * worldPos;
         vFragPosWS    = worldPos.xyz;
         vNormalWS     = normalMatrix * aNormal;
+        vUV           = aUV;
         vColor        = aInstColor;
     }
 )glsl";
@@ -76,6 +88,7 @@ static constexpr const char* FRAG_SRC = R"glsl(
 
     in vec3 vFragPosWS;
     in vec3 vNormalWS;
+    in vec2 vUV;
     in vec3 vColor;
 
     layout(std140, binding = 0) uniform CameraBlock {
@@ -97,6 +110,9 @@ static constexpr const char* FRAG_SRC = R"glsl(
         vec4 colorIntensity;
     } dirLight;
 
+    uniform sampler2D uDiffuseMap;
+    uniform int uHasTexture;
+
     out vec4 fragColor;
 
     void main()
@@ -109,11 +125,13 @@ static constexpr const char* FRAG_SRC = R"glsl(
         float diff = max(dot(N, L), 0.0);
         float spec = pow(max(dot(N, H), 0.0), 64.0);
 
+        vec3 baseColor = (uHasTexture != 0) ? texture(uDiffuseMap, vUV).rgb : vColor;
+
         vec3 ambientColor = ambient.colorIntensity.rgb * ambient.colorIntensity.w;
         vec3 lightColor   = dirLight.colorIntensity.rgb * dirLight.colorIntensity.w;
 
-        vec3 color = ambientColor * vColor
-                   + diff * lightColor * vColor
+        vec3 color = ambientColor * baseColor
+                   + diff * lightColor * baseColor
                    + spec * lightColor * vec3(1.0);
 
         fragColor = vec4(color, 1.0);
@@ -132,15 +150,19 @@ struct InstanceData
 };
 static_assert(sizeof(InstanceData) == 112, "InstanceData must be 112 bytes");
 
-static constexpr int GRID_X = 50;
-static constexpr int GRID_Z = 50;
-static constexpr int INSTANCE_COUNT = GRID_X * GRID_Z;
-static constexpr float SPACING = 2.0f;
+static constexpr int INSTANCE_COUNT = 100000;
+static constexpr float RING_RADIUS = 150.0f;
+static constexpr float RING_OFFSET = 25.0f;
+static constexpr float ASTEROID_SCALE_MIN = 0.05f;
+static constexpr float ASTEROID_SCALE_MAX = 0.25f;
+static constexpr float PLANET_RADIUS = 8.0f;
 
 struct Scene
 {
     gl::ShaderProgram prog;
-    gl::Mesh sphereMesh;
+    gl::Mesh rockMesh;
+    gl::Mesh planetMesh;
+    gl::Texture2D rockTexture;
 
     gl::UniformBuffer<scene::Camera::GpuData> cameraUbo;
     gl::UniformBuffer<scene::AmbientLight::GpuData> ambientUbo;
@@ -177,17 +199,37 @@ int main()
                     "[lumenika::samples] WARNING: instanced-static::main(): shader pipeline initialization failed\n");
             }
 
-            scene->sphereMesh = gl::Mesh::create(gfx::Primitive::uvSphere(16, 24));
-            if (!scene->sphereMesh.isValid())
+            if (const auto* objRes = smp::models::find("obj/rock/rock.obj"))
+            {
+                const std::string_view objText = objRes->str();
+                if (const auto meshData = smp::ObjLoader::fromSource(objText))
+                {
+                    scene->rockMesh = gl::Mesh::create(*meshData);
+                }
+            }
+            if (!scene->rockMesh.isValid())
+            {
+                std::fprintf(stderr, "[lumenika::samples] WARNING: instanced-static::main(): rock.obj load failed\n");
+            }
+
+            scene->rockTexture = smp::loadEmbeddedTexture("obj/rock/rock.png", true, true);
+            if (!scene->rockTexture.isValid())
+            {
+                std::fprintf(stderr, "[lumenika::samples] WARNING: instanced-static::main(): rock.png load failed\n");
+            }
+
+            scene->planetMesh = gl::Mesh::create(gfx::Primitive::uvSphere(32, 48));
+            if (!scene->planetMesh.isValid())
             {
                 std::fprintf(
-                    stderr, "[lumenika::samples] WARNING: instanced-static::main(): sphere mesh creation failed\n");
+                    stderr, "[lumenika::samples] WARNING: instanced-static::main(): planet mesh creation failed\n");
             }
-            if (scene->sphereMesh.isValid() && !scene->sphereMesh.isIndexed())
+            if ((scene->rockMesh.isValid() && !scene->rockMesh.isIndexed()) ||
+                (scene->planetMesh.isValid() && !scene->planetMesh.isIndexed()))
             {
                 std::fprintf(
                     stderr,
-                    "[lumenika::samples] WARNING: instanced-static::main(): sphere mesh must be indexed for this "
+                    "[lumenika::samples] WARNING: instanced-static::main(): meshes must be indexed for this "
                     "sample\n");
             }
 
@@ -198,9 +240,10 @@ int main()
             scene->orbitCamera.target[0] = 0.f;
             scene->orbitCamera.target[1] = 0.f;
             scene->orbitCamera.target[2] = 0.f;
-            scene->orbitCamera.distance = 90.f;
+            scene->orbitCamera.distance = 110.f;
 
-            scene->ready = scene->prog.isValid() && scene->sphereMesh.isValid() && scene->sphereMesh.isIndexed();
+            scene->ready = scene->prog.isValid() && scene->rockMesh.isValid() && scene->rockMesh.isIndexed() &&
+                           scene->rockTexture.isValid() && scene->planetMesh.isValid() && scene->planetMesh.isIndexed();
             if (!scene->ready)
             {
                 std::fprintf(
@@ -210,42 +253,88 @@ int main()
                 return;
             }
 
-            // Build per-instance data once: fixed transform + color per sphere, no further
+            // Build per-instance data once: fixed transform + color per asteroid, no further
             // per-frame updates. This is the single StaticDraw upload instancing is meant for.
             std::vector<InstanceData> instances;
             instances.reserve(INSTANCE_COUNT);
 
-            const float offsetX = (GRID_X - 1) * SPACING * 0.5f;
-            const float offsetZ = (GRID_Z - 1) * SPACING * 0.5f;
+            std::mt19937 rng{ 1337u };
+            std::uniform_real_distribution<float> offsetDist(-RING_OFFSET, RING_OFFSET);
+            std::uniform_real_distribution<float> scaleDist(ASTEROID_SCALE_MIN, ASTEROID_SCALE_MAX);
+            std::uniform_real_distribution<float> rotationDist(0.0f, 2.0f * std::numbers::pi_v<float>);
 
-            for (int z = 0; z < GRID_Z; ++z)
+            for (int i = 0; i < INSTANCE_COUNT; ++i)
             {
-                for (int x = 0; x < GRID_X; ++x)
-                {
-                    const float px = x * SPACING - offsetX;
-                    const float pz = z * SPACING - offsetZ;
+                const float angle =
+                    static_cast<float>(i) / static_cast<float>(INSTANCE_COUNT) * 2.0f * std::numbers::pi_v<float>;
+                const float px = std::sin(angle) * RING_RADIUS + offsetDist(rng);
+                const float py = offsetDist(rng) * 0.4f;
+                const float pz = std::cos(angle) * RING_RADIUS + offsetDist(rng);
+                const float scaleAmount = scaleDist(rng);
+                const float rotationX = rotationDist(rng);
+                const float rotationY = rotationDist(rng);
+                const float rotationZ = rotationDist(rng);
 
-                    InstanceData inst{};
-                    math::mat4Translate(inst.mat, px, 0.f, pz);
+                math::Mat4 t;
+                math::Mat4 rx;
+                math::Mat4 ry;
+                math::Mat4 rz;
+                math::Mat4 s;
+                math::mat4Translate(t, px, py, pz);
+                math::mat4RotateX(rx, rotationX);
+                math::mat4RotateY(ry, rotationY);
+                math::mat4RotateZ(rz, rotationZ);
+                math::mat4Scale(s, scaleAmount, scaleAmount, scaleAmount);
 
-                    math::Mat4 modelMat;
-                    std::copy_n(inst.mat, 16, modelMat.data());
-                    math::Mat3 nm;
-                    math::mat3InverseTranspose(nm, modelMat);
-                    std::copy_n(nm.data(), 9, inst.normalMat);
+                math::Mat4 rxy;
+                math::mat4Mul(rxy, rx, ry);
+                math::Mat4 r;
+                math::mat4Mul(r, rxy, rz);
+                math::Mat4 rs;
+                math::mat4Mul(rs, r, s);
+                math::Mat4 modelMat;
+                math::mat4Mul(modelMat, t, rs);
 
-                    // Color: gradient across the grid
-                    inst.color[0] = static_cast<float>(x) / (GRID_X - 1);
-                    inst.color[1] = static_cast<float>(z) / (GRID_Z - 1);
-                    inst.color[2] = 1.f - inst.color[0] * 0.5f;
+                InstanceData inst{};
+                std::copy_n(modelMat.data(), 16, inst.mat);
 
-                    instances.push_back(inst);
-                }
+                math::Mat3 nm;
+                math::mat3InverseTranspose(nm, modelMat);
+                std::copy_n(nm.data(), 9, inst.normalMat);
+
+                // color left zero-initialized: the rock mesh always samples uDiffuseMap, vColor is unused
+                instances.push_back(inst);
             }
 
-            scene->sphereMesh.setInstanceData(
+            scene->rockMesh.setInstanceData(
                 instances.data(),
                 instances.size() * sizeof(InstanceData),
+                { gfx::VertexLayout::Type::Float4,
+                  gfx::VertexLayout::Type::Float4,
+                  gfx::VertexLayout::Type::Float4,
+                  gfx::VertexLayout::Type::Float4,
+                  gfx::VertexLayout::Type::Float3,
+                  gfx::VertexLayout::Type::Float3,
+                  gfx::VertexLayout::Type::Float3,
+                  gfx::VertexLayout::Type::Float3 },
+                4, // firstLocation
+                gl::Buffer::Usage::StaticDraw);
+
+            // Planet: a single instance drawn through the same instanced mesh/shader path
+            InstanceData planetInst{};
+            math::Mat4 planetMat;
+            math::mat4Scale(planetMat, PLANET_RADIUS, PLANET_RADIUS, PLANET_RADIUS);
+            std::copy_n(planetMat.data(), 16, planetInst.mat);
+            math::Mat3 planetNormalMat;
+            math::mat3InverseTranspose(planetNormalMat, planetMat);
+            std::copy_n(planetNormalMat.data(), 9, planetInst.normalMat);
+            planetInst.color[0] = 0.35f;
+            planetInst.color[1] = 0.45f;
+            planetInst.color[2] = 0.55f;
+
+            scene->planetMesh.setInstanceData(
+                &planetInst,
+                sizeof(InstanceData),
                 { gfx::VertexLayout::Type::Float4,
                   gfx::VertexLayout::Type::Float4,
                   gfx::VertexLayout::Type::Float4,
@@ -274,7 +363,7 @@ int main()
             funcs.glClear(gl::COLOR_BUFFER_BIT | gl::DEPTH_BUFFER_BIT);
 
             const auto gpuCam = scene->orbitCamera.toGpuData(
-                0.785f, static_cast<float>(width) / static_cast<float>(height), 0.1f, 500.f);
+                0.785f, static_cast<float>(width) / static_cast<float>(height), 0.01f, 5000.f);
             scene->cameraUbo.upload(gpuCam);
 
             scene::AmbientLight ambient;
@@ -290,18 +379,32 @@ int main()
             scene->ambientUbo.upload(ambient.toGpuData());
             scene->directionalUbo.upload(dirLight.toGpuData());
 
-            // Single draw call for all INSTANCE_COUNT spheres. No per-frame instance upload
             scene->prog.bind();
-            scene->sphereMesh.bind();
+
+            // Planet: one regular draw through the same instanced attribute layout (a single
+            // instance uploaded at init time), solid color, no texture.
+            scene->prog.setUniform("uHasTexture", 0);
+            scene->planetMesh.bind();
+            const auto planetIdxType =
+                scene->planetMesh.indexType() == gfx::MeshIndexType::UInt16 ? gl::UNSIGNED_SHORT : gl::UNSIGNED_INT;
+            funcs.glDrawElementsInstanced(
+                gl::TRIANGLES, static_cast<GLsizei>(scene->planetMesh.indexCount()), planetIdxType, nullptr, 1);
+            scene->planetMesh.unbind();
+
+            // Single draw call for all INSTANCE_COUNT asteroids. No per-frame instance upload
+            scene->prog.setUniform("uHasTexture", 1);
+            scene->prog.setUniform("uDiffuseMap", 0);
+            scene->rockTexture.bind(0);
+            scene->rockMesh.bind();
             const auto idxType =
-                scene->sphereMesh.indexType() == gfx::MeshIndexType::UInt16 ? gl::UNSIGNED_SHORT : gl::UNSIGNED_INT;
+                scene->rockMesh.indexType() == gfx::MeshIndexType::UInt16 ? gl::UNSIGNED_SHORT : gl::UNSIGNED_INT;
             funcs.glDrawElementsInstanced(
                 gl::TRIANGLES,
-                static_cast<GLsizei>(scene->sphereMesh.indexCount()),
+                static_cast<GLsizei>(scene->rockMesh.indexCount()),
                 idxType,
                 nullptr,
                 static_cast<GLsizei>(INSTANCE_COUNT));
-            scene->sphereMesh.unbind();
+            scene->rockMesh.unbind();
         },
 
         // onShutdown
