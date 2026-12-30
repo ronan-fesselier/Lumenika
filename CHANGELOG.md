@@ -79,6 +79,7 @@
 - `PresentPass`: fullscreen present pass applying optional ACES filmic tonemapping and gamma correction to one input `Texture2DHandle`, using the embedded `fullscreen.vert`/`passes/present.frag` shaders
 - `GridPass`: overlay pass drawing an anti-aliased ground grid into a target color/depth texture pair
 - `AxesPass`: overlay pass drawing world-space XYZ axes into a target color/depth texture pair
+- `TransparentPass`: back-to-front sorted alpha-blended pass, each command drawn twice (back then front faces) so convex transparent objects composite correctly against themselves
 
 ##### resources
 
