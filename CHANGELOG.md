@@ -173,6 +173,7 @@
 - `basic/tessellation`: dynamic triangle patch tessellation sample using vertex + tessellation + fragment shaders
 
 - `direct-rendering/geometry-pass`: cube + sphere drawn through `gl::GeometryPass` into its own color output, presented via `gl::PresentPass` with ACES filmic tonemap and gamma correction
+- `direct-rendering/transparent-pass`: opaque cube/sphere/plane plus two alpha-blended glass spheres with crossing trajectories, showcasing `TransparentPass` back-to-front sorting
 
 ### Changed
 
