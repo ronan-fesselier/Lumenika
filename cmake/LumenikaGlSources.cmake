@@ -54,6 +54,7 @@ set(LUMENIKA_GL_MESH_SOURCES
 
 set(LUMENIKA_GL_PIPELINE_SOURCES
     src/gl/pipeline/passes/AxesPass.cpp
+    src/gl/pipeline/passes/DirectionalShadowPass.cpp
     src/gl/pipeline/passes/GeometryPass.cpp
     src/gl/pipeline/passes/GridPass.cpp
     src/gl/pipeline/passes/PresentPass.cpp

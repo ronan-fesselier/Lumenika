@@ -80,6 +80,7 @@
 - `GridPass`: overlay pass drawing an anti-aliased ground grid into a target color/depth texture pair
 - `AxesPass`: overlay pass drawing world-space XYZ axes into a target color/depth texture pair
 - `TransparentPass`: back-to-front sorted alpha-blended pass, each command drawn twice (back then front faces) so convex transparent objects composite correctly against themselves
+- `DirectionalShadowPass`: depth-only shadow pass for directional lights, with `buildLightSpaceMatrix()` normalizing the light direction internally and PCF-filtered depth output
 
 ##### resources
 

@@ -4,6 +4,7 @@
 #include "lumenika/gl/core/GlDefinitions.h"
 
 #include "gl/core/Platform.h"
+#include "gl/core/ToGl.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -31,57 +32,6 @@ namespace
 
 namespace lmnk::gl
 {
-    namespace
-    {
-        GLenum toGl(gfx::VertexLayout::Type t) noexcept
-        {
-            switch (t)
-            {
-                case gfx::VertexLayout::Type::Float:
-                case gfx::VertexLayout::Type::Float2:
-                case gfx::VertexLayout::Type::Float3:
-                case gfx::VertexLayout::Type::Float4:
-                    return FLOAT;
-                case gfx::VertexLayout::Type::Half:
-                case gfx::VertexLayout::Type::Half2:
-                case gfx::VertexLayout::Type::Half3:
-                case gfx::VertexLayout::Type::Half4:
-                    return HALF_FLOAT;
-                case gfx::VertexLayout::Type::Int:
-                case gfx::VertexLayout::Type::Int2:
-                case gfx::VertexLayout::Type::Int3:
-                case gfx::VertexLayout::Type::Int4:
-                    return INT;
-                case gfx::VertexLayout::Type::UInt:
-                    return UNSIGNED_INT;
-                case gfx::VertexLayout::Type::Short2:
-                case gfx::VertexLayout::Type::Short4:
-                case gfx::VertexLayout::Type::Short2Norm:
-                case gfx::VertexLayout::Type::Short4Norm:
-                    return SHORT;
-                case gfx::VertexLayout::Type::UShort2:
-                case gfx::VertexLayout::Type::UShort4:
-                case gfx::VertexLayout::Type::UShort2Norm:
-                case gfx::VertexLayout::Type::UShort4Norm:
-                    return UNSIGNED_SHORT;
-                case gfx::VertexLayout::Type::Byte4:
-                case gfx::VertexLayout::Type::Byte4Norm:
-                    return BYTE;
-                case gfx::VertexLayout::Type::UByte2:
-                case gfx::VertexLayout::Type::UByte3:
-                case gfx::VertexLayout::Type::UByte4:
-                case gfx::VertexLayout::Type::UByte2Norm:
-                case gfx::VertexLayout::Type::UByte3Norm:
-                case gfx::VertexLayout::Type::UByte4Norm:
-                    return UNSIGNED_BYTE;
-            }
-
-            std::fprintf(
-                stderr, "[lumenika::gl] WARNING: toGl(gfx::VertexLayout::Type): invalid gfx::VertexLayout::Type\n");
-            return FLOAT;
-        }
-    } // namespace
-
     VertexArray::VertexArray()
     {
         const auto& gl = Context::current().functions();
@@ -222,7 +172,7 @@ namespace lmnk::gl
                 gl.glVertexAttribIPointer(
                     loc,
                     gfx::VertexLayout::count(attr.type),
-                    toGl(attr.type),
+                    detail::vertexAttribTypeToGl(attr.type),
                     static_cast<GLsizei>(layout.stride()),
                     reinterpret_cast<void*>(attr.offset));
             }
@@ -231,7 +181,7 @@ namespace lmnk::gl
                 gl.glVertexAttribPointer(
                     loc,
                     gfx::VertexLayout::count(attr.type),
-                    toGl(attr.type),
+                    detail::vertexAttribTypeToGl(attr.type),
                     isNormalized(attr.type),
                     static_cast<GLsizei>(layout.stride()),
                     reinterpret_cast<void*>(attr.offset));

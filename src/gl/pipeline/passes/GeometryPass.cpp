@@ -7,6 +7,7 @@
 #include "lumenika/gl/mesh/Mesh.h"
 #include "lumenika/math/Mat3.h"
 #include "lumenika/math/Mat4.h"
+#include "gl/core/ToGl.h"
 
 #include <cstdio>
 #include <cstring>
@@ -15,30 +16,6 @@ namespace lmnk::gl
 {
     namespace
     {
-        GLenum toGl(gfx::RenderMode mode) noexcept
-        {
-            switch (mode)
-            {
-                    // clang-format off
-                    case gfx::RenderMode::Points:                 return POINTS;
-                    case gfx::RenderMode::Lines:                  return LINES;
-                    case gfx::RenderMode::LineLoop:               return LINE_LOOP;
-                    case gfx::RenderMode::LineStrip:              return LINE_STRIP;
-                    case gfx::RenderMode::Triangles:              return TRIANGLES;
-                    case gfx::RenderMode::TriangleStrip:          return TRIANGLE_STRIP;
-                    case gfx::RenderMode::TriangleFan:            return TRIANGLE_FAN;
-                    case gfx::RenderMode::LinesAdjacency:         return LINES_ADJACENCY;
-                    case gfx::RenderMode::LineStripAdjacency:     return LINE_STRIP_ADJACENCY;
-                    case gfx::RenderMode::TrianglesAdjacency:     return TRIANGLES_ADJACENCY;
-                    case gfx::RenderMode::TriangleStripAdjacency: return TRIANGLE_STRIP_ADJACENCY;
-                    case gfx::RenderMode::Patches:                return PATCHES;
-                    // clang-format on
-            }
-
-            std::fprintf(stderr, "[lumenika::gl] WARNING: GeometryPass: invalid RenderMode value\n");
-            return TRIANGLES;
-        }
-
         void writeMat4(float (&dst)[16], const math::Mat4& m) noexcept
         {
             std::memcpy(dst, m.data(), sizeof(dst));
@@ -242,7 +219,7 @@ namespace lmnk::gl
             mesh->bind();
             const auto idxType = mesh->indexType() == gfx::MeshIndexType::UInt16 ? UNSIGNED_SHORT : UNSIGNED_INT;
             Context::current().functions().glDrawElements(
-                toGl(command.mode), static_cast<GLsizei>(mesh->indexCount()), idxType, nullptr);
+                detail::renderModeToGl(command.mode), static_cast<GLsizei>(mesh->indexCount()), idxType, nullptr);
             mesh->unbind();
         }
     }

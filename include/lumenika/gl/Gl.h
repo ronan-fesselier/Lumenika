@@ -25,6 +25,7 @@
 #include "mesh/Mesh.h"
 
 #include "pipeline/passes/AxesPass.h"
+#include "pipeline/passes/DirectionalShadowPass.h"
 #include "pipeline/passes/GeometryPass.h"
 #include "pipeline/passes/GridPass.h"
 #include "pipeline/passes/PresentPass.h"
