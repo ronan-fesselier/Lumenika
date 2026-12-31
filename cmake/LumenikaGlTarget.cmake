@@ -20,7 +20,7 @@ lumenika_embed_resources(
     OUTPUT_DIR      ${CMAKE_BINARY_DIR}/gen/gl/shaders
     NAMESPACE       lmnk::gl::shaders
     REGISTRY_NAME   embedded_shaders
-    PATTERN         "*.vert" "*.frag" "*.comp"
+    PATTERN         "*.vert" "*.frag" "*.geom" "*.comp"
     RECURSE
 )
 
