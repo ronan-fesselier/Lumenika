@@ -32,6 +32,7 @@
 #include "pipeline/passes/GeometryPass.h"
 #include "pipeline/passes/GridPass.h"
 #include "pipeline/passes/PointShadowPass.h"
+#include "pipeline/passes/PostProcessPass.h"
 #include "pipeline/passes/PresentPass.h"
 #include "pipeline/passes/RenderPass.h"
 #include "pipeline/passes/SpotShadowPass.h"

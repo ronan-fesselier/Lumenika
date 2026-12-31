@@ -87,6 +87,7 @@
 - `DirectionalShadowPass`: depth-only shadow pass for directional lights, with `buildLightSpaceMatrix()` normalizing the light direction internally and PCF-filtered depth output
 - `SpotShadowPass`: depth-only shadow pass producing up to `gfx::PipelineLimits::MAX_SPOT_SHADOWS` per-light 2D shadow maps per frame, with `addLight()`/`lightSpaceMatrix()`/`depthOutput()`
 - `PointShadowPass`: depth-only shadow pass producing up to `gfx::PipelineLimits::MAX_POINT_SHADOWS` per-light depth cube maps per frame, each rendered in one pass via a geometry shader amplifying triangles to all 6 faces through `gl_Layer`, with `addLight()`/`depthOutput()`/`farPlane()`
+- `PostProcessPass`: generic fullscreen post-processing pass compiling a caller-supplied fragment shader against the shared `fullscreen.vert`, with `setEffectSource()`/`setUniformFloat()`/`setUniformVec3()` and its own color render target
 
 ##### resources
 
