@@ -175,6 +175,7 @@
 
 - `direct-rendering/geometry-pass`: cube + sphere drawn through `gl::GeometryPass` into its own color output, presented via `gl::PresentPass` with ACES filmic tonemap and gamma correction
 - `direct-rendering/transparent-pass`: opaque cube/sphere/plane plus two alpha-blended glass spheres with crossing trajectories, showcasing `TransparentPass` back-to-front sorting
+- `direct-rendering/directional-shadow-pass`: orbiting rocks over a floor with directional-light shadow mapping via `DirectionalShadowPass`, composited with `GridPass`/`AxesPass`
 
 ### Changed
 

@@ -194,6 +194,16 @@ lumenika_download_assets(
         5ea1cde488972d0092e453083e255ec0cec1b36a8abedc76a218639a89b5a8e7
 )
 
+# polyhaven.com resources - CC0
+lumenika_download_assets(
+    DIR      "${CMAKE_CURRENT_SOURCE_DIR}/app/resources/textures/rocky_terrain_1k"
+    BASE_URL "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocky_terrain"
+    FILES
+        rocky_terrain_diff_1k.jpg
+    HASHES
+        429315865fd89c150272592f6d93def174c6f69804a565ff08e53627a885579b
+)
+
 lumenika_embed_resources(
     TARGET          lumenika-samples-common
     RESOURCE_DIR    ${CMAKE_CURRENT_SOURCE_DIR}/app/resources/textures
