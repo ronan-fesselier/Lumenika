@@ -9,6 +9,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <numbers>
 #include <optional>
 #include <random>
@@ -20,140 +21,6 @@ namespace gfx = lmnk::gfx;
 namespace scene = lmnk::scene;
 namespace math = lmnk::math;
 namespace smp = lmnk::samples;
-
-static constexpr const char* VERT_SRC = R"glsl(
-    #version 450 core
-
-    layout(location = 0) in vec3 aPosition;
-    layout(location = 1) in vec3 aNormal;
-    layout(location = 2) in vec2 aUV;
-
-    out vec3 vFragPosWS;
-    out vec3 vNormalWS;
-    out vec2 vUV;
-    out vec4 vFragPosLS;
-
-    // binding = gfx::UboBindings::OBJECT_BLOCK
-    layout(std140, binding = 8) uniform ObjectBlock {
-        mat4 model;
-        mat4 normalMatrix;
-    } object;
-
-    layout(std140, binding = 0) uniform CameraBlock {
-        mat4 view;
-        mat4 proj;
-        mat4 viewProj;
-        vec3 position;
-        float _pad0;
-        vec3 direction;
-        float _pad1;
-    } camera;
-
-    // binding = gfx::UboBindings::SHADOW_MATRICES_BLOCK
-    layout(std140, binding = 3) uniform ShadowMatricesBlock {
-        mat4 lightSpaceMatrix;
-    } shadow;
-
-    void main()
-    {
-        vec4 worldPos = object.model * vec4(aPosition, 1.0);
-        gl_Position   = camera.viewProj * worldPos;
-        vFragPosWS    = worldPos.xyz;
-        vNormalWS     = normalize(mat3(object.normalMatrix) * aNormal);
-        vUV           = aUV;
-        vFragPosLS    = shadow.lightSpaceMatrix * worldPos;
-    }
-)glsl";
-
-static constexpr const char* FRAG_SRC = R"glsl(
-    #version 450 core
-
-    in vec3 vFragPosWS;
-    in vec3 vNormalWS;
-    in vec2 vUV;
-    in vec4 vFragPosLS;
-
-    out vec4 fragColor;
-
-    layout(std140, binding = 0) uniform CameraBlock {
-        mat4 view;
-        mat4 proj;
-        mat4 viewProj;
-        vec3 position;
-        float _pad0;
-        vec3 direction;
-        float _pad1;
-    } camera;
-
-    layout(std140, binding = 1) uniform AmbientBlock {
-        vec4 colorIntensity;
-    } ambient;
-
-    layout(std140, binding = 2) uniform DirectionalLightBlock {
-        vec4 direction;
-        vec4 colorIntensity;
-    } dirLight;
-
-    // binding = gfx::UboBindings::MATERIAL_BLOCK
-    layout(std140, binding = 16) uniform MaterialBlock {
-        vec4 baseColor_alpha;
-        vec4 specColor_shine;
-    } material;
-
-    uniform sampler2D uDiffuseMap;
-    uniform int uHasDiffuse;
-    uniform sampler2D uShadowMap;
-
-    float shadowFactor(vec4 fragPosLS)
-    {
-        vec3 proj = fragPosLS.xyz / fragPosLS.w;
-        proj = proj * 0.5 + 0.5;
-
-        if (proj.z < 0.0 || proj.z > 1.0 || proj.x < 0.0 || proj.x > 1.0 || proj.y < 0.0 || proj.y > 1.0)
-        {
-            return 1.0;
-        }
-
-        float currentDepth = proj.z;
-        float bias = max(0.0015 * (1.0 - dot(normalize(vNormalWS), normalize(-dirLight.direction.xyz))), 0.0005);
-
-        float shadow = 0.0;
-        vec2 texelSize = 1.0 / textureSize(uShadowMap, 0);
-        for (int x = -1; x <= 1; ++x)
-        {
-            for (int y = -1; y <= 1; ++y)
-            {
-                float pcfDepth = texture(uShadowMap, proj.xy + vec2(x, y) * texelSize).r;
-                shadow += (currentDepth - bias) > pcfDepth ? 0.0 : 1.0;
-            }
-        }
-        return shadow / 9.0;
-    }
-
-    void main()
-    {
-        vec3 N = normalize(vNormalWS);
-        vec3 L = normalize(-dirLight.direction.xyz);
-        vec3 V = normalize(camera.position - vFragPosWS);
-        vec3 H = normalize(L + V);
-
-        float diff = max(dot(N, L), 0.0);
-        float spec = pow(max(dot(N, H), 0.0), material.specColor_shine.w);
-        float shadow = shadowFactor(vFragPosLS);
-
-        vec3 diffuse = (uHasDiffuse == 1) ? texture(uDiffuseMap, vUV).rgb * material.baseColor_alpha.rgb
-                                          : material.baseColor_alpha.rgb;
-
-        vec3 ambientColor = ambient.colorIntensity.rgb * ambient.colorIntensity.a;
-        vec3 lightColor   = dirLight.colorIntensity.rgb * dirLight.colorIntensity.a;
-
-        vec3 color = ambientColor * diffuse
-                   + shadow * diff * lightColor * diffuse
-                   + shadow * spec * lightColor * material.specColor_shine.rgb;
-
-        fragColor = vec4(color, material.baseColor_alpha.a);
-    }
-)glsl";
 
 namespace
 {
@@ -169,34 +36,6 @@ namespace
     constexpr float SHADOW_NEAR = 1.0f;
     constexpr float SHADOW_FAR = 30.0f;
     constexpr float LIGHT_DIR[3] = { -0.35f, -0.75f, -0.40f };
-
-    gfx::MaterialHandle makeMaterial(
-        gl::MaterialCache& materialCache,
-        gfx::ShaderHandle shader,
-        const gfx::RenderState& state,
-        float r,
-        float g,
-        float b,
-        float specR,
-        float specG,
-        float specB,
-        float shininess)
-    {
-        gfx::MaterialHandle handle = materialCache.create(shader, state);
-        if (gl::Material* mat = materialCache.get(handle))
-        {
-            gl::Material::GpuData block;
-            block.baseColorAlpha[0] = r;
-            block.baseColorAlpha[1] = g;
-            block.baseColorAlpha[2] = b;
-            block.specColorShine[0] = specR;
-            block.specColorShine[1] = specG;
-            block.specColorShine[2] = specB;
-            block.specColorShine[3] = shininess;
-            mat->setMaterialBlock(block);
-        }
-        return handle;
-    }
 } // namespace
 
 struct Scene
@@ -216,7 +55,6 @@ struct Scene
     gl::AxesPass* axesPass = nullptr;
     gl::PresentPass* presentPass = nullptr;
 
-    gfx::ShaderHandle shaderHandle;
     gfx::MeshHandle rockHandle;
 
     gfx::Texture2DHandle rockDiffuseHandle;
@@ -271,44 +109,40 @@ int main()
                     stderr, "[lumenika::samples] WARNING: directionalShadowPass::main(): rock.obj load failed\n");
             }
 
-            scene->shaderHandle = scene->shaderCache.compile(
-                { { gl::ShaderProgram::Stage::Vertex, VERT_SRC }, { gl::ShaderProgram::Stage::Fragment, FRAG_SRC } });
-
             scene->rockDiffuseHandle =
                 scene->textureCache.add(smp::loadEmbeddedTexture("obj/rock/rock.png", true, true));
             scene->terrainDiffuseHandle = scene->textureCache.add(
                 smp::loadEmbeddedTexture("rocky_terrain_1k/rocky_terrain_diff_1k.jpg", true, true));
 
-            scene->rockMaterial = makeMaterial(
-                scene->materialCache,
-                scene->shaderHandle,
-                gfx::RenderState{},
-                0.75f,
-                0.75f,
-                0.75f,
-                0.25f,
-                0.25f,
-                0.25f,
-                12.0f);
-            if (gl::Material* mat = scene->materialCache.get(scene->rockMaterial))
-            {
-                mat->setUniform("uHasDiffuse", scene->rockDiffuseHandle.isValid() ? 1 : 0);
-                if (scene->rockDiffuseHandle.isValid())
-                {
-                    mat->setTexture("uDiffuseMap", scene->rockDiffuseHandle);
-                }
-            }
+            scene->renderResources.emplace(gl::RenderResources{ scene->meshCache,
+                                                                scene->materialCache,
+                                                                scene->shaderCache,
+                                                                scene->textureCache,
+                                                                scene->textureCubeCache,
+                                                                scene->samplerCache });
 
-            gfx::RenderState floorState;
-            floorState.cullFace = false;
-            scene->floorMaterial = makeMaterial(
-                scene->materialCache, scene->shaderHandle, floorState, 0.35f, 0.35f, 0.35f, 0.03f, 0.03f, 0.03f, 3.0f);
-            if (gl::Material* mat = scene->materialCache.get(scene->floorMaterial))
             {
-                mat->setUniform("uHasDiffuse", scene->terrainDiffuseHandle.isValid() ? 1 : 0);
-                if (scene->terrainDiffuseHandle.isValid())
+                gl::BlinnPhongMaterial desc;
+                desc.diffuseColor = { 0.75f, 0.75f, 0.75f };
+                desc.specularColor = { 0.25f, 0.25f, 0.25f };
+                desc.shininess = 12.0f;
+                desc.diffuseMap = scene->rockDiffuseHandle;
+                desc.hasDirectionalShadow = true;
+                scene->rockMaterial = desc.build(*scene->renderResources);
+            }
+            {
+                gl::BlinnPhongMaterial desc;
+                desc.diffuseColor = { 0.35f, 0.35f, 0.35f };
+                desc.specularColor = { 0.03f, 0.03f, 0.03f };
+                desc.shininess = 3.0f;
+                desc.diffuseMap = scene->terrainDiffuseHandle;
+                desc.hasDirectionalShadow = true;
+                scene->floorMaterial = desc.build(*scene->renderResources);
+                if (gl::Material* mat = scene->materialCache.get(scene->floorMaterial))
                 {
-                    mat->setTexture("uDiffuseMap", scene->terrainDiffuseHandle);
+                    gfx::RenderState state = mat->renderState();
+                    state.cullFace = false;
+                    mat->setRenderState(state);
                 }
             }
 
@@ -317,24 +151,10 @@ int main()
             scene->gridPass = scene->renderer.createPass<gl::GridPass>("Grid");
             scene->axesPass = scene->renderer.createPass<gl::AxesPass>("Axes");
             scene->presentPass = scene->renderer.createPass<gl::PresentPass>("Present");
-            const bool rendererReady =
-                scene->renderer.initialize(scene->renderResources.emplace(gl::RenderResources{ scene->meshCache,
-                                                                                               scene->materialCache,
-                                                                                               scene->shaderCache,
-                                                                                               scene->textureCache,
-                                                                                               scene->textureCubeCache,
-                                                                                               scene->samplerCache }));
 
             scene->shadowPass->setResolution(scene->textureCache, SHADOW_RESOLUTION, SHADOW_RESOLUTION);
 
-            if (gl::Material* mat = scene->materialCache.get(scene->rockMaterial))
-            {
-                mat->setTexture("uShadowMap", scene->shadowPass->depthOutput());
-            }
-            if (gl::Material* mat = scene->materialCache.get(scene->floorMaterial))
-            {
-                mat->setTexture("uShadowMap", scene->shadowPass->depthOutput());
-            }
+            const bool rendererReady = scene->renderer.initialize(*scene->renderResources);
 
             scene->geometryPass->setOutputSize(scene->textureCache, 1280, 720);
             scene->geometryPass->setClearColor(true, 0.08f, 0.10f, 0.14f, 1.0f);
@@ -387,12 +207,12 @@ int main()
                 return tex != nullptr && tex->isValid();
             };
 
-            scene->ready = rendererReady && scene->rockHandle.isValid() && scene->shaderHandle.isValid() &&
-                           textureLoaded(scene->rockDiffuseHandle) && textureLoaded(scene->terrainDiffuseHandle) &&
-                           scene->rockMaterial.isValid() && scene->floorMaterial.isValid() &&
-                           scene->shadowPass != nullptr && scene->geometryPass != nullptr &&
-                           scene->gridPass != nullptr && scene->axesPass != nullptr && scene->presentPass != nullptr &&
-                           scene->shadowPass->depthOutput().isValid() && scene->geometryPass->colorOutput().isValid();
+            scene->ready = rendererReady && scene->rockHandle.isValid() && textureLoaded(scene->rockDiffuseHandle) &&
+                           textureLoaded(scene->terrainDiffuseHandle) && scene->rockMaterial.isValid() &&
+                           scene->floorMaterial.isValid() && scene->shadowPass != nullptr &&
+                           scene->geometryPass != nullptr && scene->gridPass != nullptr && scene->axesPass != nullptr &&
+                           scene->presentPass != nullptr && scene->shadowPass->depthOutput().isValid() &&
+                           scene->geometryPass->colorOutput().isValid();
 
             if (!scene->ready)
             {
@@ -455,6 +275,11 @@ int main()
             gl::DirectionalShadowPass::buildLightSpaceMatrix(
                 lightSpaceMat.data(), LIGHT_DIR, 0.0f, 0.0f, 0.0f, SHADOW_SCENE_RADIUS, SHADOW_NEAR, SHADOW_FAR);
             scene->shadowPass->setLightSpaceMatrix(lightSpaceMat.data());
+
+            frame.hasDirectionalShadow = true;
+            frame.directionalShadowMap = scene->shadowPass->depthOutput();
+            std::memcpy(
+                frame.directionalLightSpaceMatrix, lightSpaceMat.data(), sizeof(frame.directionalLightSpaceMatrix));
 
             scene->shadowPass->clearQueue();
             scene->geometryPass->clearQueue();

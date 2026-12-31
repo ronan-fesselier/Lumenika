@@ -10,121 +10,26 @@ namespace gl = lmnk::gl;
 namespace gfx = lmnk::gfx;
 namespace scene = lmnk::scene;
 namespace math = lmnk::math;
-
-// Blinn-Phong with TBN normal mapping
-//
-// Vertex layout from Primitive::cube():
-//   location 0: vec3 position
-//   location 1: vec3 normal
-//   location 2: vec2 uv
-//   location 3: vec4 tangent (xyz + handedness w)
-
-static constexpr const char* VERT_SRC = R"glsl(
-    #version 450 core
-
-    layout(location = 0) in vec3 aPosition;
-    layout(location = 1) in vec3 aNormal;
-    layout(location = 2) in vec2 aUV;
-    layout(location = 3) in vec4 aTangent;
-
-    out vec3 vFragPosWS;
-    out vec2 vUV;
-    out mat3 vTBN;
-
-    uniform mat4 uModel;
-    uniform mat3 uNormalMatrix;
-
-    layout(std140, binding = 0) uniform CameraBlock {
-        mat4 view;
-        mat4 proj;
-        mat4 viewProj;
-        vec3 position;
-        float _pad0;
-        vec3 direction;
-        float _pad1;
-    } camera;
-
-    void main()
-    {
-        vec4 worldPos = uModel * vec4(aPosition, 1.0);
-        gl_Position   = camera.viewProj * worldPos;
-        vFragPosWS    = worldPos.xyz;
-        vUV           = aUV;
-
-        vec3 N = normalize(uNormalMatrix * aNormal);
-        vec3 T = normalize(mat3(uModel) * aTangent.xyz);
-        T      = normalize(T - dot(T, N) * N);
-        vec3 B = cross(N, T) * aTangent.w;
-        vTBN   = mat3(T, B, N);
-    }
-)glsl";
-
-static constexpr const char* FRAG_SRC = R"glsl(
-    #version 450 core
-
-    in vec3 vFragPosWS;
-    in vec2 vUV;
-    in mat3 vTBN;
-
-    out vec4 fragColor;
-
-    layout(std140, binding = 0) uniform CameraBlock {
-        mat4 view;
-        mat4 proj;
-        mat4 viewProj;
-        vec3 position;
-        float _pad0;
-        vec3 direction;
-        float _pad1;
-    } camera;
-
-    layout(std140, binding = 1) uniform LightBlock {
-        vec4 direction;       // w unused
-        vec4 colorIntensity;
-    } dirLight;
-
-    layout(std140, binding = 2) uniform AmbientBlock {
-        vec4 colorIntensity;
-    } ambient;
-
-    uniform sampler2D uDiffuseMap;
-    uniform sampler2D uNormalMap;
-    uniform float     uShininess;
-
-    void main()
-    {
-        vec3 nmap = texture(uNormalMap, vUV).rgb * 2.0 - 1.0;
-        vec3 N    = normalize(vTBN * nmap);
-
-        vec3 diffuse = texture(uDiffuseMap, vUV).rgb;
-        vec3 L       = normalize(-dirLight.direction.xyz);
-        vec3 V       = normalize(camera.position - vFragPosWS);
-        vec3 H       = normalize(L + V);
-        float diff   = max(dot(N, L), 0.0);
-        float spec   = pow(max(dot(N, H), 0.0), uShininess);
-
-        vec3 ambientColor = ambient.colorIntensity.rgb * ambient.colorIntensity.w;
-        vec3 lightColor   = dirLight.colorIntensity.rgb * dirLight.colorIntensity.w;
-
-        vec3 color = ambientColor * diffuse
-                   + diff * lightColor * diffuse
-                   + spec * lightColor;
-
-        fragColor = vec4(color, 1.0);
-    }
-)glsl";
+namespace smp = lmnk::samples;
 
 struct Scene
 {
-    gl::ShaderProgram prog;
-    gl::Mesh cubeMesh;
+    gl::ShaderCache shaderCache;
+    gl::MeshCache meshCache;
+    gl::Texture2DCache textureCache;
+    gl::TextureCubeCache textureCubeCache;
+    gl::SamplerCache samplerCache;
+    gl::MaterialCache materialCache;
+    std::optional<gl::RenderResources> renderResources;
 
-    gl::Texture2D diffuseTex;
-    gl::Texture2D normalTex;
+    gl::Renderer renderer;
+    gl::GeometryPass* geometryPass = nullptr;
+    gl::PresentPass* presentPass = nullptr;
 
-    gl::UniformBuffer<scene::Camera::GpuData> cameraUbo;
-    gl::UniformBuffer<scene::DirectionalLight::GpuData> dirLightUbo;
-    gl::UniformBuffer<scene::AmbientLight::GpuData> ambientUbo;
+    gfx::MeshHandle cubeHandle;
+    gfx::Texture2DHandle diffuseHandle;
+    gfx::Texture2DHandle normalHandle;
+    gfx::MaterialHandle cubeMaterial;
 
     scene::OrbitCamera orbitCamera;
 
@@ -134,6 +39,9 @@ struct Scene
     int lastMouseX = 0;
     int lastMouseY = 0;
 
+    int lastAttemptedW = 0;
+    int lastAttemptedH = 0;
+
     bool ready = false;
 };
 
@@ -141,60 +49,58 @@ int main()
 {
     std::optional<Scene> scene;
 
-    return lmnk::samples::run(
+    return smp::run(
         { "Lumenika - normal map", 900, 700, 4, 5 },
 
         // onInit
         [&] {
             scene.emplace();
 
-            scene->prog = gl::ShaderProgram::fromSources(
-                { { gl::ShaderProgram::Stage::Vertex, VERT_SRC }, { gl::ShaderProgram::Stage::Fragment, FRAG_SRC } });
-            if (!scene->prog.isValid())
+            scene->cubeHandle = scene->meshCache.create(gfx::Primitive::cube());
+
+            scene->diffuseHandle =
+                scene->textureCache.add(smp::loadEmbeddedTexture("toybox/toy_box_diffuse.png", true, true));
+            scene->normalHandle = scene->textureCache.add(smp::loadEmbeddedTexture("toybox/toy_box_normal.png"));
+
+            scene->renderResources.emplace(gl::RenderResources{ scene->meshCache,
+                                                                scene->materialCache,
+                                                                scene->shaderCache,
+                                                                scene->textureCache,
+                                                                scene->textureCubeCache,
+                                                                scene->samplerCache });
+
             {
-                std::fprintf(
-                    stderr, "[lumenika::samples] WARNING: normalMap::main(): shader pipeline initialization failed\n");
+                gl::BlinnPhongMaterial desc;
+                desc.specularColor = { 1.f, 1.f, 1.f };
+                desc.shininess = 64.0f;
+                desc.diffuseMap = scene->diffuseHandle;
+                desc.normalMap = scene->normalHandle;
+                scene->cubeMaterial = desc.build(*scene->renderResources);
             }
 
-            scene->cubeMesh = gl::Mesh::create(gfx::Primitive::cube());
-            if (!scene->cubeMesh.isValid())
-            {
-                std::fprintf(stderr, "[lumenika::samples] WARNING: normalMap::main(): mesh creation failed\n");
-            }
+            scene->geometryPass = scene->renderer.createPass<gl::GeometryPass>("Geometry");
+            scene->presentPass = scene->renderer.createPass<gl::PresentPass>("Present");
+            const bool rendererReady = scene->renderer.initialize(*scene->renderResources);
 
-            scene->diffuseTex = lmnk::samples::loadEmbeddedTexture("toybox/toy_box_diffuse.png", true, true);
-            scene->normalTex = lmnk::samples::loadEmbeddedTexture("toybox/toy_box_normal.png");
-
-            if (scene->prog.isValid())
-            {
-                scene->prog.bind();
-                scene->prog.setUniform("uDiffuseMap", 0);
-                scene->prog.setUniform("uNormalMap", 1);
-                scene->prog.setUniform("uShininess", 64.0f);
-                gl::ShaderProgram::unbind();
-            }
-
-            scene->cameraUbo.bind(0);
-            scene->dirLightUbo.bind(1);
-            scene->ambientUbo.bind(2);
-
-            scene::DirectionalLight dirLight;
-            dirLight.direction[0] = -0.4f;
-            dirLight.direction[1] = -0.8f;
-            dirLight.direction[2] = -0.5f;
-            dirLight.color[0] = dirLight.color[1] = dirLight.color[2] = 1.f;
-            dirLight.intensity = 1.f;
-            scene->dirLightUbo.upload(dirLight.toGpuData());
-
-            scene::AmbientLight ambient;
-            ambient.color[0] = ambient.color[1] = ambient.color[2] = 1.f;
-            ambient.intensity = 0.15f;
-            scene->ambientUbo.upload(ambient.toGpuData());
+            scene->geometryPass->setOutputSize(scene->textureCache, 900, 700);
+            scene->geometryPass->setClearColor(true, 0.08f, 0.10f, 0.14f, 1.0f);
+            scene->geometryPass->setClearDepth(true, 1.0f);
+            scene->presentPass->setInput(scene->geometryPass->colorOutput());
+            scene->presentPass->setTonemapEnabled(false);
+            scene->presentPass->setGammaEnabled(false);
 
             scene->orbitCamera.distance = 4.f;
 
-            scene->ready = scene->prog.isValid() && scene->cubeMesh.isValid() && scene->cubeMesh.isIndexed() &&
-                           scene->diffuseTex.isValid() && scene->normalTex.isValid();
+            const auto isValidTexture = [&](gfx::Texture2DHandle h) {
+                const gl::Texture2D* tex = scene->textureCache.get(h);
+                return tex != nullptr && tex->isValid();
+            };
+
+            scene->ready = rendererReady && scene->cubeHandle.isValid() && isValidTexture(scene->diffuseHandle) &&
+                           isValidTexture(scene->normalHandle) && scene->cubeMaterial.isValid() &&
+                           scene->geometryPass != nullptr && scene->presentPass != nullptr &&
+                           scene->geometryPass->colorOutput().isValid();
+
             if (!scene->ready)
             {
                 std::fprintf(
@@ -210,41 +116,53 @@ int main()
                 return;
             }
 
+            const int safeW = (width > 0) ? width : 1;
+            const int safeH = (height > 0) ? height : 1;
+
+            if ((scene->geometryPass->outputWidth() != safeW || scene->geometryPass->outputHeight() != safeH) &&
+                (scene->lastAttemptedW != safeW || scene->lastAttemptedH != safeH))
+            {
+                scene->lastAttemptedW = safeW;
+                scene->lastAttemptedH = safeH;
+                scene->geometryPass->setOutputSize(scene->textureCache, safeW, safeH);
+                scene->presentPass->setInput(scene->geometryPass->colorOutput());
+            }
+
+            if (!scene->geometryPass->colorOutput().isValid())
+            {
+                return;
+            }
+
             const auto& funcs = gl::Context::current().functions();
-            funcs.glEnable(gl::DEPTH_TEST);
-            funcs.glDepthMask(true);
-            funcs.glDisable(gl::BLEND);
-            funcs.glEnable(gl::CULL_FACE);
-            funcs.glFrontFace(gl::CCW);
-            funcs.glViewport(0, 0, width, height);
-            funcs.glClearColor(0.08f, 0.10f, 0.14f, 1.0f);
-            funcs.glClear(gl::COLOR_BUFFER_BIT | gl::DEPTH_BUFFER_BIT);
+            funcs.glViewport(0, 0, safeW, safeH);
 
-            const float aspect = (height > 0) ? static_cast<float>(width) / static_cast<float>(height) : 1.0f;
-            const auto gpuCam = scene->orbitCamera.toGpuData(0.785f, aspect, 0.1f, 100.f);
-            scene->cameraUbo.upload(gpuCam);
+            gl::FrameData frame;
+            frame.camera = scene->orbitCamera.toGpuData(
+                0.785f, static_cast<float>(safeW) / static_cast<float>(safeH), 0.1f, 100.f);
 
-            math::Mat4 model;
-            math::mat4RotateY(model, 0.5f);
+            scene::AmbientLight ambient;
+            ambient.color[0] = ambient.color[1] = ambient.color[2] = 1.f;
+            ambient.intensity = 0.15f;
+            frame.ambientLight = ambient.toGpuData();
 
-            math::Mat3 normalMatrix;
-            math::mat3InverseTranspose(normalMatrix, model);
+            scene::DirectionalLight dirLight;
+            dirLight.direction[0] = -0.4f;
+            dirLight.direction[1] = -0.8f;
+            dirLight.direction[2] = -0.5f;
+            dirLight.color[0] = dirLight.color[1] = dirLight.color[2] = 1.f;
+            dirLight.intensity = 1.f;
+            frame.directionalLight = dirLight.toGpuData();
 
-            scene->diffuseTex.bind(0);
-            scene->normalTex.bind(1);
+            scene->geometryPass->clearQueue();
 
-            scene->prog.bind();
-            scene->prog.setUniformMat4("uModel", model.data());
-            scene->prog.setUniformMat3("uNormalMatrix", normalMatrix.data());
-            scene->cubeMesh.bind();
+            gfx::RenderCommand cubeCmd;
+            cubeCmd.mesh = scene->cubeHandle;
+            cubeCmd.material = scene->cubeMaterial;
+            math::mat4RotateY(cubeCmd.transform, 0.5f);
+            scene->geometryPass->submit(cubeCmd);
 
-            const auto idxType =
-                scene->cubeMesh.indexType() == gfx::MeshIndexType::UInt16 ? gl::UNSIGNED_SHORT : gl::UNSIGNED_INT;
-            funcs.glDrawElements(gl::TRIANGLES, static_cast<GLsizei>(scene->cubeMesh.indexCount()), idxType, nullptr);
-
-            scene->cubeMesh.unbind();
-            gl::Texture2D::unbind(0);
-            gl::Texture2D::unbind(1);
+            scene->renderer.setFrameData(frame);
+            scene->renderer.render();
         },
 
         // onShutdown

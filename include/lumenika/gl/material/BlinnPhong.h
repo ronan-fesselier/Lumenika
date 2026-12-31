@@ -30,7 +30,9 @@ namespace lmnk::gl
         gfx::Texture2DHandle normalMap = {};
         gfx::Texture2DHandle specularMap = {};
 
-        bool hasShadow = false;
+        bool hasDirectionalShadow = false;
+        bool hasPunctualLights = false;
+        bool hasPunctualShadows = false;
 
         /**
          * \brief Builds a runtime Material from the descriptor.

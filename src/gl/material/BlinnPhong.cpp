@@ -99,9 +99,17 @@ namespace lmnk::gl
         {
             features |= ShaderFeature::HasSpecularMap;
         }
-        if (hasShadow)
+        if (hasDirectionalShadow)
         {
-            features |= ShaderFeature::HasShadow;
+            features |= ShaderFeature::HasDirectionalShadow;
+        }
+        if (hasPunctualLights)
+        {
+            features |= ShaderFeature::HasPunctualLights;
+        }
+        if (hasPunctualShadows)
+        {
+            features |= ShaderFeature::HasPunctualShadows;
         }
 
         const gfx::ShaderHandle shader = resolveShaderVariant(resources, features);

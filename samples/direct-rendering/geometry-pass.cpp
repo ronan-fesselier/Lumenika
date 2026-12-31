@@ -12,97 +12,6 @@ namespace scene = lmnk::scene;
 namespace math = lmnk::math;
 namespace smp = lmnk::samples;
 
-static constexpr const char* VERT_SRC = R"glsl(
-    #version 450 core
-
-    layout(location = 0) in vec3 aPosition;
-    layout(location = 1) in vec3 aNormal;
-    layout(location = 2) in vec2 aUV;
-    layout(location = 3) in vec4 aTangent;
-
-    out vec3 vFragPosWS;
-    out vec3 vNormalWS;
-
-    // binding = gfx::UboBindings::OBJECT_BLOCK
-    layout(std140, binding = 8) uniform ObjectBlock {
-        mat4 model;
-        mat4 normalMatrix; // upper-left 3x3 used, read as mat3(...)
-    } object;
-
-    layout(std140, binding = 0) uniform CameraBlock {
-        mat4 view;
-        mat4 proj;
-        mat4 viewProj;
-        vec3 position;
-        float _pad0;
-        vec3 direction;
-        float _pad1;
-    } camera;
-
-    void main()
-    {
-        vec4 worldPos = object.model * vec4(aPosition, 1.0);
-        gl_Position    = camera.viewProj * worldPos;
-        vFragPosWS     = worldPos.xyz;
-        vNormalWS      = normalize(mat3(object.normalMatrix) * aNormal);
-    }
-)glsl";
-
-static constexpr const char* FRAG_SRC = R"glsl(
-    #version 450 core
-
-    in vec3 vFragPosWS;
-    in vec3 vNormalWS;
-
-    out vec4 fragColor;
-
-    layout(std140, binding = 0) uniform CameraBlock {
-        mat4 view;
-        mat4 proj;
-        mat4 viewProj;
-        vec3 position;
-        float _pad0;
-        vec3 direction;
-        float _pad1;
-    } camera;
-
-    layout(std140, binding = 1) uniform AmbientBlock {
-        vec4 colorIntensity;
-    } ambient;
-
-    layout(std140, binding = 2) uniform DirectionalLightBlock {
-        vec4 direction;      // w unused
-        vec4 colorIntensity;
-    } dirLight;
-
-    // binding = gfx::UboBindings::MATERIAL_BLOCK
-    layout(std140, binding = 16) uniform MaterialBlock {
-        vec4 baseColor_alpha; // rgb = diffuse tint  , a = alpha
-        vec4 specColor_shine; // rgb = specular color, w = shininess
-    } material;
-
-    void main()
-    {
-        vec3 N = normalize(vNormalWS);
-        vec3 L = normalize(-dirLight.direction.xyz);
-        vec3 V = normalize(camera.position - vFragPosWS);
-        vec3 H = normalize(L + V);
-
-        float diff = max(dot(N, L), 0.0);
-        float spec = pow(max(dot(N, H), 0.0), material.specColor_shine.w);
-
-        vec3 ambientColor = ambient.colorIntensity.rgb * ambient.colorIntensity.a;
-        vec3 lightColor   = dirLight.colorIntensity.rgb * dirLight.colorIntensity.a;
-        vec3 diffuse      = material.baseColor_alpha.rgb;
-
-        vec3 color = ambientColor * diffuse
-                   + diff * lightColor * diffuse
-                   + spec * lightColor * material.specColor_shine.rgb;
-
-        fragColor = vec4(color, material.baseColor_alpha.a);
-    }
-)glsl";
-
 struct Scene
 {
     gl::ShaderCache shaderCache;
@@ -116,8 +25,6 @@ struct Scene
     gl::Renderer renderer;
     gl::GeometryPass* geometryPass = nullptr;
     gl::PresentPass* presentPass = nullptr;
-
-    gfx::ShaderHandle shaderHandle;
 
     gfx::MeshHandle cubeHandle;
     gfx::MeshHandle sphereHandle;
@@ -144,36 +51,6 @@ struct Scene
     bool ready = false;
 };
 
-namespace
-{
-    gfx::MaterialHandle makeMaterial(
-        Scene& scene,
-        const gfx::RenderState& state,
-        float r,
-        float g,
-        float b,
-        float specR,
-        float specG,
-        float specB,
-        float shininess)
-    {
-        gfx::MaterialHandle handle = scene.materialCache.create(scene.shaderHandle, state);
-        if (gl::Material* mat = scene.materialCache.get(handle))
-        {
-            gl::Material::GpuData block;
-            block.baseColorAlpha[0] = r;
-            block.baseColorAlpha[1] = g;
-            block.baseColorAlpha[2] = b;
-            block.specColorShine[0] = specR;
-            block.specColorShine[1] = specG;
-            block.specColorShine[2] = specB;
-            block.specColorShine[3] = shininess;
-            mat->setMaterialBlock(block);
-        }
-        return handle;
-    }
-} // namespace
-
 int main()
 {
     std::optional<Scene> scene;
@@ -185,21 +62,9 @@ int main()
         [&] {
             scene.emplace();
 
-            scene->shaderHandle = scene->shaderCache.compile(
-                { { gl::ShaderProgram::Stage::Vertex, VERT_SRC }, { gl::ShaderProgram::Stage::Fragment, FRAG_SRC } });
-
             scene->cubeHandle = scene->meshCache.create(gfx::Primitive::cube());
             scene->sphereHandle = scene->meshCache.create(gfx::Primitive::uvSphere());
             scene->planeHandle = scene->meshCache.create(gfx::Primitive::plane());
-
-            scene->cubeMaterial =
-                makeMaterial(*scene, gfx::RenderState{}, 0.95f, 0.35f, 0.15f, 0.35f, 0.35f, 0.35f, 24.0f);
-            scene->sphereMaterial =
-                makeMaterial(*scene, gfx::RenderState{}, 0.20f, 0.65f, 0.95f, 0.35f, 0.35f, 0.35f, 64.0f);
-
-            gfx::RenderState planeState;
-            planeState.cullFace = false;
-            scene->planeMaterial = makeMaterial(*scene, planeState, 0.28f, 0.30f, 0.34f, 0.20f, 0.20f, 0.20f, 8.0f);
 
             scene->renderResources.emplace(gl::RenderResources{ scene->meshCache,
                                                                 scene->materialCache,
@@ -207,6 +72,34 @@ int main()
                                                                 scene->textureCache,
                                                                 scene->textureCubeCache,
                                                                 scene->samplerCache });
+
+            {
+                gl::BlinnPhongMaterial desc;
+                desc.diffuseColor = { 0.95f, 0.35f, 0.15f };
+                desc.specularColor = { 0.35f, 0.35f, 0.35f };
+                desc.shininess = 24.0f;
+                scene->cubeMaterial = desc.build(*scene->renderResources);
+            }
+            {
+                gl::BlinnPhongMaterial desc;
+                desc.diffuseColor = { 0.20f, 0.65f, 0.95f };
+                desc.specularColor = { 0.35f, 0.35f, 0.35f };
+                desc.shininess = 64.0f;
+                scene->sphereMaterial = desc.build(*scene->renderResources);
+            }
+            {
+                gl::BlinnPhongMaterial desc;
+                desc.diffuseColor = { 0.28f, 0.30f, 0.34f };
+                desc.specularColor = { 0.20f, 0.20f, 0.20f };
+                desc.shininess = 8.0f;
+                scene->planeMaterial = desc.build(*scene->renderResources);
+                if (gl::Material* mat = scene->materialCache.get(scene->planeMaterial))
+                {
+                    gfx::RenderState state = mat->renderState();
+                    state.cullFace = false;
+                    mat->setRenderState(state);
+                }
+            }
 
             scene->geometryPass = scene->renderer.createPass<gl::GeometryPass>("Geometry");
             scene->presentPass = scene->renderer.createPass<gl::PresentPass>("Present");
@@ -222,11 +115,11 @@ int main()
             scene->orbitCamera.distance = 4.5f;
             scene->orbitCamera.target[1] = 0.25f;
 
-            scene->ready = rendererReady && scene->shaderHandle.isValid() && scene->cubeHandle.isValid() &&
-                           scene->sphereHandle.isValid() && scene->planeHandle.isValid() &&
-                           scene->cubeMaterial.isValid() && scene->sphereMaterial.isValid() &&
-                           scene->planeMaterial.isValid() && scene->geometryPass != nullptr &&
-                           scene->presentPass != nullptr && scene->geometryPass->colorOutput().isValid();
+            scene->ready = rendererReady && scene->cubeHandle.isValid() && scene->sphereHandle.isValid() &&
+                           scene->planeHandle.isValid() && scene->cubeMaterial.isValid() &&
+                           scene->sphereMaterial.isValid() && scene->planeMaterial.isValid() &&
+                           scene->geometryPass != nullptr && scene->presentPass != nullptr &&
+                           scene->geometryPass->colorOutput().isValid();
 
             if (!scene->ready)
             {

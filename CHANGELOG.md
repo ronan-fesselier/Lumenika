@@ -164,26 +164,26 @@
 - `lmnk::samples::loadEmbeddedTexture()`: decodes an embedded image resource via stb_image into a `gl::Texture2D`
 
 - `basic/hello-triangle`: colored triangle demo
-- `basic/textured-cube`: textured rotating cube with embedded resources
+- `basic/textured-cube`: textured rotating cube with embedded resources, drawn through `gl::Renderer`/`GeometryPass`/`PresentPass` with `UnlitMaterial`
 - `basic/offscreen-cube`: renders a textured cube to an offscreen target and presents it with a 9x9 box blur post-process pass
 - `basic/skybox`: skybox scene with a textured spinning box and mouse-driven orbit camera controls
 - `basic/sampler-showcase`: compares sampler state behavior side-by-side (`ClampToEdge + Nearest`, `Repeat + LinearMipmapLinear`, `ClampToBorder + Linear`)
-- `basic/blinn-phong-directional-shadow`: directional-light shadow mapping sample with depth shadow map generation and PCF-filtered lookups
+- `basic/blinn-phong-directional-shadow`: directional-light shadow mapping sample with depth shadow map generation and PCF-filtered lookups, drawn through `gl::Renderer`/`GeometryPass`/`PresentPass` with `BlinnPhongMaterial::hasDirectionalShadow`
 - `basic/spot-shadow`: 5 orbiting RGB spot lights with per-light 1024×1024 depth shadow maps and PCF filtering
 - `basic/point-shadow`: omnidirectional point light shadow with depth cube map (512×512 per face) and PCF filtering
 - `basic/instanced-static`: draws a ring of randomly scattered textured rock asteroids orbiting a central planet in one call from a single per-instance attribute upload
 - `basic/instanced-dynamic`: draws many animated spheres in one call, re-uploading per-instance model matrix and color attributes every frame
-- `basic/normal-map`: cube with toybox diffuse and normal map, orbit camera, Blinn-Phong with TBN normal mapping
-- `basic/material-pipeline`: 3 objects sharing one shader with per-object material state and textures, drawn through `gl::Renderer`/`gl::GeometryPass`
+- `basic/normal-map`: cube with toybox diffuse and normal map, orbit camera, Blinn-Phong with TBN normal mapping, drawn through `gl::Renderer`/`GeometryPass`/`PresentPass` with `BlinnPhongMaterial`
+- `basic/material-pipeline`: 3 objects sharing one shader with per-object material state and textures, drawn through `gl::Renderer`/`gl::GeometryPass`/`PresentPass`
 - `basic/punctual-shadow`: point + spot shadow mapping with a geometry-shader layered cube-map depth pass
-- `basic/model-import`: embedded OBJ model import with diffuse, normal, and specular texture maps
+- `basic/model-import`: embedded OBJ model import with diffuse, normal, and specular texture maps, drawn through `gl::Renderer`/`GeometryPass`/`PresentPass` with `BlinnPhongMaterial`
 - `basic/tessellation`: dynamic triangle patch tessellation sample using vertex + tessellation + fragment shaders
 
-- `direct-rendering/geometry-pass`: cube + sphere drawn through `gl::GeometryPass` into its own color output, presented via `gl::PresentPass` with ACES filmic tonemap and gamma correction
-- `direct-rendering/transparent-pass`: opaque cube/sphere/plane plus two alpha-blended glass spheres with crossing trajectories, showcasing `TransparentPass` back-to-front sorting
-- `direct-rendering/directional-shadow-pass`: orbiting rocks over a floor with directional-light shadow mapping via `DirectionalShadowPass`, composited with `GridPass`/`AxesPass`
-- `direct-rendering/spot-shadow-pass`: three orbiting RGB spot lights casting individual shadows onto a floor and a levitating rock via `SpotShadowPass`
-- `direct-rendering/point-shadow-pass`: one orbiting point light casting an omnidirectional shadow onto a floor and a levitating rock via `PointShadowPass`, PCF-filtered with a 20-sample disk kernel
+- `direct-rendering/geometry-pass`: cube + sphere drawn with `BlinnPhongMaterial` through `gl::GeometryPass` into its own color output, presented via `gl::PresentPass` with ACES filmic tonemap and gamma correction
+- `direct-rendering/transparent-pass`: opaque cube/sphere/plane plus two alpha-blended glass spheres with crossing trajectories, all using `BlinnPhongMaterial`, showcasing `TransparentPass` back-to-front sorting
+- `direct-rendering/directional-shadow-pass`: orbiting rocks over a floor with directional-light shadow mapping via `DirectionalShadowPass` and `BlinnPhongMaterial::hasDirectionalShadow`, composited with `GridPass`/`AxesPass`
+- `direct-rendering/spot-shadow-pass`: three orbiting RGB spot lights casting individual shadows onto a floor and a levitating rock via `SpotShadowPass` and `BlinnPhongMaterial::hasPunctualLights`/`hasPunctualShadows`
+- `direct-rendering/point-shadow-pass`: one orbiting point light casting an omnidirectional shadow onto a floor and a levitating rock via `PointShadowPass` and `BlinnPhongMaterial::hasPunctualLights`/`hasPunctualShadows`, PCF-filtered with a 20-sample disk kernel
 
 ### Changed
 

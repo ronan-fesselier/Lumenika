@@ -18,179 +18,6 @@ namespace scene = lmnk::scene;
 namespace math = lmnk::math;
 namespace smp = lmnk::samples;
 
-static constexpr const char* LIT_VERT_SRC = R"glsl(
-    #version 450 core
-
-    layout(location = 0) in vec3 aPosition;
-    layout(location = 1) in vec3 aNormal;
-    layout(location = 2) in vec2 aUV;
-
-    out vec3 vFragPosWS;
-    out vec3 vNormalWS;
-    out vec2 vUV;
-
-    // binding = gfx::UboBindings::OBJECT_BLOCK
-    layout(std140, binding = 8) uniform ObjectBlock {
-        mat4 model;
-        mat4 normalMatrix;
-    } object;
-
-    layout(std140, binding = 0) uniform CameraBlock {
-        mat4 view;
-        mat4 proj;
-        mat4 viewProj;
-        vec3 position;
-        float _pad0;
-        vec3 direction;
-        float _pad1;
-    } camera;
-
-    void main()
-    {
-        vec4 worldPos = object.model * vec4(aPosition, 1.0);
-        gl_Position   = camera.viewProj * worldPos;
-        vFragPosWS    = worldPos.xyz;
-        vNormalWS     = normalize(mat3(object.normalMatrix) * aNormal);
-        vUV           = aUV;
-    }
-)glsl";
-
-static constexpr const char* LIT_FRAG_SRC = R"glsl(
-    #version 450 core
-
-    in vec3 vFragPosWS;
-    in vec3 vNormalWS;
-    in vec2 vUV;
-
-    out vec4 fragColor;
-
-    layout(std140, binding = 0) uniform CameraBlock {
-        mat4 view;
-        mat4 proj;
-        mat4 viewProj;
-        vec3 position;
-        float _pad0;
-        vec3 direction;
-        float _pad1;
-    } camera;
-
-    layout(std140, binding = 1) uniform AmbientBlock {
-        vec4 colorIntensity;
-    } ambient;
-
-    // binding = gfx::UboBindings::MATERIAL_BLOCK
-    layout(std140, binding = 16) uniform MaterialBlock {
-        vec4 baseColor_alpha;
-        vec4 specColor_shine;
-    } material;
-
-    uniform sampler2D uDiffuseMap;
-    uniform int uHasDiffuse;
-
-    uniform vec3 uPointPosition;
-    uniform vec3 uPointColor;
-    uniform float uPointFarPlane;
-    uniform samplerCube uPointShadowMap;
-
-    float shadowFactor(vec3 fragPos, vec3 N, vec3 L)
-    {
-        vec3 fragToLight = fragPos - uPointPosition;
-        float currentDist = length(fragToLight);
-
-        float bias = max(0.05 * (1.0 - dot(N, L)), 0.02);
-
-        float shadow = 0.0;
-        const int samplesCount = 20;
-        const vec3 sampleOffsets[20] = vec3[](
-            vec3( 1,  1,  1), vec3( 1, -1,  1), vec3(-1, -1,  1), vec3(-1,  1,  1),
-            vec3( 1,  1, -1), vec3( 1, -1, -1), vec3(-1, -1, -1), vec3(-1,  1, -1),
-            vec3( 1,  1,  0), vec3( 1, -1,  0), vec3(-1, -1,  0), vec3(-1,  1,  0),
-            vec3( 1,  0,  1), vec3(-1,  0,  1), vec3( 1,  0, -1), vec3(-1,  0, -1),
-            vec3( 0,  1,  1), vec3( 0, -1,  1), vec3( 0, -1, -1), vec3( 0,  1, -1)
-        );
-        float diskRadius = 0.04;
-        for (int i = 0; i < samplesCount; ++i)
-        {
-            float closestDepth = texture(uPointShadowMap, fragToLight + sampleOffsets[i] * diskRadius).r;
-            closestDepth *= uPointFarPlane;
-            if (currentDist - bias <= closestDepth)
-            {
-                shadow += 1.0;
-            }
-        }
-        return shadow / float(samplesCount);
-    }
-
-    void main()
-    {
-        vec3 N = normalize(vNormalWS);
-        vec3 V = normalize(camera.position - vFragPosWS);
-
-        vec3 diffuseTex = (uHasDiffuse == 1) ? texture(uDiffuseMap, vUV).rgb * material.baseColor_alpha.rgb
-                                              : material.baseColor_alpha.rgb;
-
-        vec3 color = ambient.colorIntensity.rgb * ambient.colorIntensity.a * diffuseTex;
-
-        vec3 toLight = uPointPosition - vFragPosWS;
-        vec3 L = normalize(toLight);
-
-        vec3 H = normalize(L + V);
-        float diff = max(dot(N, L), 0.0);
-        float spec = pow(max(dot(N, H), 0.0), material.specColor_shine.w);
-
-        float shadow = shadowFactor(vFragPosWS, N, L);
-
-        vec3 lightColor = uPointColor * shadow;
-        color += lightColor * diff * diffuseTex + lightColor * spec * material.specColor_shine.rgb;
-
-        fragColor = vec4(color, material.baseColor_alpha.a);
-    }
-)glsl";
-
-static constexpr const char* UNLIT_VERT_SRC = R"glsl(
-    #version 450 core
-
-    layout(location = 0) in vec3 aPosition;
-
-    // binding = gfx::UboBindings::OBJECT_BLOCK
-    layout(std140, binding = 8) uniform ObjectBlock {
-        mat4 model;
-        mat4 normalMatrix;
-    } object;
-
-    layout(std140, binding = 0) uniform CameraBlock {
-        mat4 view;
-        mat4 proj;
-        mat4 viewProj;
-        vec3 position;
-        float _pad0;
-        vec3 direction;
-        float _pad1;
-    } camera;
-
-    void main()
-    {
-        gl_Position = camera.viewProj * object.model * vec4(aPosition, 1.0);
-    }
-)glsl";
-
-static constexpr const char* UNLIT_FRAG_SRC = R"glsl(
-    #version 450 core
-
-    out vec4 fragColor;
-
-    // binding = gfx::UboBindings::MATERIAL_BLOCK
-    layout(std140, binding = 16) uniform MaterialBlock {
-        vec4 baseColor_alpha;
-        vec4 specColor_shine;
-    } material;
-
-    void main()
-    {
-        fragColor = vec4(material.baseColor_alpha.rgb, 1.0);
-    }
-)glsl";
-
 namespace
 {
     constexpr float ROCK_Y = 1.8f;
@@ -204,53 +31,8 @@ namespace
     constexpr float POINT_RADIUS = 12.0f;
     constexpr float POINT_INTENSITY = 6.0f;
     constexpr float MARKER_SCALE = 0.22f;
-    constexpr unsigned int SHADOW_CUBE_UNIT = gfx::TextureBindings::POINT_SHADOWMAP_BASE;
 
     constexpr float POINT_COLOR[3] = { 1.0f, 0.82f, 0.55f };
-
-    gfx::MaterialHandle makeLitMaterial(
-        gl::MaterialCache& materialCache,
-        gfx::ShaderHandle shader,
-        const gfx::RenderState& state,
-        float r,
-        float g,
-        float b,
-        float specR,
-        float specG,
-        float specB,
-        float shininess)
-    {
-        gfx::MaterialHandle handle = materialCache.create(shader, state);
-        if (gl::Material* mat = materialCache.get(handle))
-        {
-            gl::Material::GpuData block;
-            block.baseColorAlpha[0] = r;
-            block.baseColorAlpha[1] = g;
-            block.baseColorAlpha[2] = b;
-            block.specColorShine[0] = specR;
-            block.specColorShine[1] = specG;
-            block.specColorShine[2] = specB;
-            block.specColorShine[3] = shininess;
-            mat->setMaterialBlock(block);
-        }
-        return handle;
-    }
-
-    gfx::MaterialHandle makeUnlitMaterial(
-        gl::MaterialCache& materialCache, gfx::ShaderHandle shader, float r, float g, float b)
-    {
-        gfx::MaterialHandle handle = materialCache.create(shader, gfx::RenderState{});
-        if (gl::Material* mat = materialCache.get(handle))
-        {
-            gl::Material::GpuData block;
-            block.baseColorAlpha[0] = r;
-            block.baseColorAlpha[1] = g;
-            block.baseColorAlpha[2] = b;
-            block.baseColorAlpha[3] = 1.0f;
-            mat->setMaterialBlock(block);
-        }
-        return handle;
-    }
 } // namespace
 
 struct Scene
@@ -270,8 +52,6 @@ struct Scene
     gl::AxesPass* axesPass = nullptr;
     gl::PresentPass* presentPass = nullptr;
 
-    gfx::ShaderHandle litShaderHandle;
-    gfx::ShaderHandle unlitShaderHandle;
     gfx::MeshHandle rockHandle;
     gfx::MeshHandle markerSphereHandle;
 
@@ -326,54 +106,49 @@ int main()
 
             scene->markerSphereHandle = scene->meshCache.create(gfx::Primitive::uvSphere());
 
-            scene->litShaderHandle = scene->shaderCache.compile(
-                { { gl::ShaderProgram::Stage::Vertex, LIT_VERT_SRC },
-                  { gl::ShaderProgram::Stage::Fragment, LIT_FRAG_SRC } });
-            scene->unlitShaderHandle = scene->shaderCache.compile(
-                { { gl::ShaderProgram::Stage::Vertex, UNLIT_VERT_SRC },
-                  { gl::ShaderProgram::Stage::Fragment, UNLIT_FRAG_SRC } });
-
             scene->rockDiffuseHandle =
                 scene->textureCache.add(smp::loadEmbeddedTexture("obj/rock/rock.png", true, true));
             scene->terrainDiffuseHandle = scene->textureCache.add(
                 smp::loadEmbeddedTexture("rocky_terrain_1k/rocky_terrain_diff_1k.jpg", true, true));
 
-            scene->rockMaterial = makeLitMaterial(
-                scene->materialCache,
-                scene->litShaderHandle,
-                gfx::RenderState{},
-                0.75f,
-                0.75f,
-                0.75f,
-                0.25f,
-                0.25f,
-                0.25f,
-                16.0f);
-            if (gl::Material* mat = scene->materialCache.get(scene->rockMaterial))
-            {
-                mat->setUniform("uHasDiffuse", scene->rockDiffuseHandle.isValid() ? 1 : 0);
-                if (scene->rockDiffuseHandle.isValid())
-                {
-                    mat->setTexture("uDiffuseMap", scene->rockDiffuseHandle);
-                }
-                mat->setUniform("uPointShadowMap", static_cast<int>(SHADOW_CUBE_UNIT));
-            }
+            scene->renderResources.emplace(gl::RenderResources{ scene->meshCache,
+                                                                scene->materialCache,
+                                                                scene->shaderCache,
+                                                                scene->textureCache,
+                                                                scene->textureCubeCache,
+                                                                scene->samplerCache });
 
-            gfx::RenderState floorState;
-            floorState.cullFace = false;
-            scene->floorMaterial = makeLitMaterial(
-                scene->materialCache, scene->litShaderHandle, floorState, 0.35f, 0.35f, 0.35f, 0.03f, 0.03f, 0.03f, 3.0f);
-            if (gl::Material* mat = scene->materialCache.get(scene->floorMaterial))
             {
-                mat->setUniform("uHasDiffuse", scene->terrainDiffuseHandle.isValid() ? 1 : 0);
-                if (scene->terrainDiffuseHandle.isValid())
-                {
-                    mat->setTexture("uDiffuseMap", scene->terrainDiffuseHandle);
-                }
-                mat->setUniform("uPointShadowMap", static_cast<int>(SHADOW_CUBE_UNIT));
+                gl::BlinnPhongMaterial desc;
+                desc.diffuseColor = { 0.75f, 0.75f, 0.75f };
+                desc.specularColor = { 0.25f, 0.25f, 0.25f };
+                desc.shininess = 16.0f;
+                desc.diffuseMap = scene->rockDiffuseHandle;
+                desc.hasPunctualLights = true;
+                desc.hasPunctualShadows = true;
+                scene->rockMaterial = desc.build(*scene->renderResources);
             }
-
-            scene->markerMaterial = makeUnlitMaterial(scene->materialCache, scene->unlitShaderHandle, 1.2f, 1.15f, 1.0f);
+            {
+                gl::BlinnPhongMaterial desc;
+                desc.diffuseColor = { 0.35f, 0.35f, 0.35f };
+                desc.specularColor = { 0.03f, 0.03f, 0.03f };
+                desc.shininess = 3.0f;
+                desc.diffuseMap = scene->terrainDiffuseHandle;
+                desc.hasPunctualLights = true;
+                desc.hasPunctualShadows = true;
+                scene->floorMaterial = desc.build(*scene->renderResources);
+                if (gl::Material* mat = scene->materialCache.get(scene->floorMaterial))
+                {
+                    gfx::RenderState state = mat->renderState();
+                    state.cullFace = false;
+                    mat->setRenderState(state);
+                }
+            }
+            {
+                gl::UnlitMaterial desc;
+                desc.color = { 1.2f, 1.15f, 1.0f };
+                scene->markerMaterial = desc.build(scene->shaderCache, scene->materialCache);
+            }
 
             scene->shadowPass = scene->renderer.createPass<gl::PointShadowPass>("Shadow");
             scene->geometryPass = scene->renderer.createPass<gl::GeometryPass>("Geometry");
@@ -383,13 +158,7 @@ int main()
 
             scene->shadowPass->setResolution(scene->textureCubeCache, SHADOW_RESOLUTION);
 
-            const bool rendererReady =
-                scene->renderer.initialize(scene->renderResources.emplace(gl::RenderResources{ scene->meshCache,
-                                                                                               scene->materialCache,
-                                                                                               scene->shaderCache,
-                                                                                               scene->textureCache,
-                                                                                               scene->textureCubeCache,
-                                                                                               scene->samplerCache }));
+            const bool rendererReady = scene->renderer.initialize(*scene->renderResources);
 
             scene->geometryPass->setOutputSize(scene->textureCache, 1280, 720);
             scene->geometryPass->setClearColor(true, 0.02f, 0.02f, 0.04f, 1.0f);
@@ -416,13 +185,11 @@ int main()
             };
 
             scene->ready = rendererReady && scene->rockHandle.isValid() && scene->markerSphereHandle.isValid() &&
-                           scene->litShaderHandle.isValid() && scene->unlitShaderHandle.isValid() &&
                            textureLoaded(scene->rockDiffuseHandle) && textureLoaded(scene->terrainDiffuseHandle) &&
                            scene->rockMaterial.isValid() && scene->floorMaterial.isValid() &&
                            scene->markerMaterial.isValid() && scene->shadowPass != nullptr &&
-                           scene->geometryPass != nullptr && scene->gridPass != nullptr &&
-                           scene->axesPass != nullptr && scene->presentPass != nullptr &&
-                           scene->geometryPass->colorOutput().isValid();
+                           scene->geometryPass != nullptr && scene->gridPass != nullptr && scene->axesPass != nullptr &&
+                           scene->presentPass != nullptr && scene->geometryPass->colorOutput().isValid();
 
             if (!scene->ready)
             {
@@ -473,8 +240,6 @@ int main()
             ambient.intensity = 0.13f;
             frame.ambientLight = ambient.toGpuData();
 
-            scene->geometryPass->clearQueue();
-
             scene->time += scene->clock.tick();
 
             const float a = scene->time * POINT_ORBIT_SPEED;
@@ -486,6 +251,13 @@ int main()
                 px, py, pz, POINT_COLOR[0], POINT_COLOR[1], POINT_COLOR[2], POINT_INTENSITY, POINT_RADIUS, POINT_FAR);
 
             scene->shadowPass->addLight(point);
+
+            frame.lights.clear();
+            frame.lights.push_back(point.toGpuData());
+            frame.pointShadowCount = 1;
+            frame.pointShadowMaps[0] = scene->shadowPass->depthOutput(0);
+
+            scene->geometryPass->clearQueue();
 
             gfx::RenderCommand markerCmd;
             markerCmd.mesh = scene->markerSphereHandle;
@@ -526,28 +298,6 @@ int main()
 
             scene->renderer.setFrameData(frame);
             scene->renderer.render();
-
-            const float pointColorIntensity[3] = {
-                point.color[0] * point.intensity, point.color[1] * point.intensity, point.color[2] * point.intensity
-            };
-
-            if (gl::Material* mat = scene->materialCache.get(scene->rockMaterial))
-            {
-                mat->setUniformVec3("uPointPosition", point.position);
-                mat->setUniformVec3("uPointColor", pointColorIntensity);
-                mat->setUniform("uPointFarPlane", scene->shadowPass->farPlane(0));
-            }
-            if (gl::Material* mat = scene->materialCache.get(scene->floorMaterial))
-            {
-                mat->setUniformVec3("uPointPosition", point.position);
-                mat->setUniformVec3("uPointColor", pointColorIntensity);
-                mat->setUniform("uPointFarPlane", scene->shadowPass->farPlane(0));
-            }
-
-            if (const gl::TextureCube* cube = scene->textureCubeCache.get(scene->shadowPass->depthOutput(0)))
-            {
-                cube->bind(SHADOW_CUBE_UNIT);
-            }
         },
 
         // onShutdown

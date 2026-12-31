@@ -17,19 +17,20 @@ namespace lmnk::gl
     enum class ShaderFeature : std::uint32_t
     {
         // clang-format off
-        None           = 0,
-        HasDiffuseMap  = 1u << 0,
-        HasNormalMap   = 1u << 1,
-        HasSpecularMap = 1u << 2,
-        HasShadow      = 1u << 3
+        None                 = 0,
+        HasDiffuseMap        = 1u << 0,
+        HasNormalMap         = 1u << 1,
+        HasSpecularMap       = 1u << 2,
+        HasDirectionalShadow = 1u << 3,
+        HasPunctualLights    = 1u << 4,
+        HasPunctualShadows   = 1u << 5
         // clang-format on
     };
 
     /**
      * \brief Returns the union of two shader feature sets.
      */
-    inline ShaderFeature
-    operator|(ShaderFeature a, ShaderFeature b)
+    inline ShaderFeature operator|(ShaderFeature a, ShaderFeature b)
     {
         return static_cast<ShaderFeature>(static_cast<std::uint32_t>(a) | static_cast<std::uint32_t>(b));
     }
@@ -80,9 +81,17 @@ namespace lmnk::gl
         {
             defines.push_back("HAS_SPECULAR_MAP");
         }
-        if (has(features, ShaderFeature::HasShadow))
+        if (has(features, ShaderFeature::HasDirectionalShadow))
         {
-            defines.push_back("HAS_SHADOW");
+            defines.push_back("HAS_DIRECTIONAL_SHADOW");
+        }
+        if (has(features, ShaderFeature::HasPunctualLights))
+        {
+            defines.push_back("HAS_PUNCTUAL_LIGHTS");
+        }
+        if (has(features, ShaderFeature::HasPunctualShadows))
+        {
+            defines.push_back("HAS_PUNCTUAL_SHADOWS");
         }
         return defines;
     }

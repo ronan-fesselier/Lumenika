@@ -13,7 +13,7 @@ namespace lmnk::gl
 {
     /**
      * \brief Packed light-space matrices and active shadow counts, consumed by materials declaring
-     *        HAS_SHADOW.
+     *        HAS_DIRECTIONAL_SHADOW and/or HAS_PUNCTUAL_LIGHTS.
      *
      * \c shadowInfo packs: x = active spot shadow count, y = active point shadow count,
      * z = 1 if the directional shadow map is active, w unused.

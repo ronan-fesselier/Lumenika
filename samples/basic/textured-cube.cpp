@@ -5,178 +5,158 @@
 #include <lumenika/Lumenika.h>
 
 #include <cstdio>
+#include <cstring>
 #include <numbers>
 #include <optional>
 
 namespace gl = lmnk::gl;
 namespace gfx = lmnk::gfx;
+namespace scene = lmnk::scene;
 namespace math = lmnk::math;
+namespace smp = lmnk::samples;
 
-// Shaders
-static constexpr const char* VERT_SRC = R"glsl(
-    #version 450 core
-
-    layout(location = 0) in vec3 aPos;
-    layout(location = 1) in vec2 aUV;
-
-    uniform mat4 uModel;
-    uniform mat4 uView;
-    uniform mat4 uProj;
-
-    out vec2 vUV;
-
-    void main()
-    {
-        vUV         = aUV;
-        gl_Position = uProj * uView * uModel * vec4(aPos, 1.0);
-    }
-)glsl";
-
-static constexpr const char* FRAG_SRC = R"glsl(
-    #version 450 core
-
-    in vec2 vUV;
-
-    uniform sampler2D uTex0;
-
-    out vec4 fragColor;
-
-    void main()
-    {
-        fragColor = texture(uTex0, vUV);
-    }
-)glsl";
-
-// Scene
 struct Scene
 {
-    gl::VertexArray vao;
-    gfx::VertexLayout layout{ gfx::VertexLayout::Type::Float3, gfx::VertexLayout::Type::Float2 };
-    gl::Buffer vbo{ gl::Buffer::Target::VertexAttributesArray };
-    gl::ShaderProgram program;
-    gl::Texture2D box;
+    gl::ShaderCache shaderCache;
+    gl::MeshCache meshCache;
+    gl::Texture2DCache textureCache;
+    gl::TextureCubeCache textureCubeCache;
+    gl::SamplerCache samplerCache;
+    gl::MaterialCache materialCache;
+    std::optional<gl::RenderResources> renderResources;
 
-    lmnk::samples::Clock clock;
+    gl::Renderer renderer;
+    gl::GeometryPass* geometryPass = nullptr;
+    gl::PresentPass* presentPass = nullptr;
+
+    gfx::MeshHandle cubeHandle;
+    gfx::Texture2DHandle boxHandle;
+    gfx::MaterialHandle cubeMaterial;
+
+    smp::Clock clock;
+
+    int lastAttemptedW = 0;
+    int lastAttemptedH = 0;
+
+    bool ready = false;
 };
 
-// Geometry: pos(3) + uv(2), 36 vertices
-// clang-format off
-static constexpr float CUBE_VERTICES[] = {
-    // +Z
-    -0.5f,-0.5f, 0.5f,  0.0f, 0.0f,   0.5f,-0.5f, 0.5f,  1.0f, 0.0f,   0.5f, 0.5f, 0.5f,  1.0f, 1.0f,
-    -0.5f,-0.5f, 0.5f,  0.0f, 0.0f,   0.5f, 0.5f, 0.5f,  1.0f, 1.0f,  -0.5f, 0.5f, 0.5f,  0.0f, 1.0f,
-    // -Z
-     0.5f,-0.5f,-0.5f,  0.0f, 0.0f,  -0.5f,-0.5f,-0.5f,  1.0f, 0.0f,  -0.5f, 0.5f,-0.5f,  1.0f, 1.0f,
-     0.5f,-0.5f,-0.5f,  0.0f, 0.0f,  -0.5f, 0.5f,-0.5f,  1.0f, 1.0f,   0.5f, 0.5f,-0.5f,  0.0f, 1.0f,
-    // -X
-    -0.5f,-0.5f,-0.5f,  0.0f, 0.0f,  -0.5f,-0.5f, 0.5f,  1.0f, 0.0f,  -0.5f, 0.5f, 0.5f,  1.0f, 1.0f,
-    -0.5f,-0.5f,-0.5f,  0.0f, 0.0f,  -0.5f, 0.5f, 0.5f,  1.0f, 1.0f,  -0.5f, 0.5f,-0.5f,  0.0f, 1.0f,
-    // +X
-     0.5f,-0.5f, 0.5f,  1.0f, 0.0f,   0.5f,-0.5f,-0.5f,  0.0f, 0.0f,   0.5f, 0.5f,-0.5f,  0.0f, 1.0f,
-     0.5f,-0.5f, 0.5f,  1.0f, 0.0f,   0.5f, 0.5f,-0.5f,  0.0f, 1.0f,   0.5f, 0.5f, 0.5f,  1.0f, 1.0f,
-    // -Y
-    -0.5f,-0.5f,-0.5f,  0.0f, 0.0f,   0.5f,-0.5f,-0.5f,  1.0f, 0.0f,   0.5f,-0.5f, 0.5f,  1.0f, 1.0f,
-    -0.5f,-0.5f,-0.5f,  0.0f, 0.0f,   0.5f,-0.5f, 0.5f,  1.0f, 1.0f,  -0.5f,-0.5f, 0.5f,  0.0f, 1.0f,
-    // +Y
-    -0.5f, 0.5f, 0.5f,  0.0f, 0.0f,   0.5f, 0.5f, 0.5f,  1.0f, 0.0f,   0.5f, 0.5f,-0.5f,  1.0f, 1.0f,
-    -0.5f, 0.5f, 0.5f,  0.0f, 0.0f,   0.5f, 0.5f,-0.5f,  1.0f, 1.0f,  -0.5f, 0.5f,-0.5f,  0.0f, 1.0f
-};
-// clang-format on
-
-// Entry point
 int main()
 {
     std::optional<Scene> scene;
 
-    return lmnk::samples::run(
+    return smp::run(
         { "Lumenika - textured cube", 800, 600, 4, 5 },
 
         // onInit
         [&] {
             scene.emplace();
 
-            const auto& f = gl::Context::current().functions();
+            scene->cubeHandle = scene->meshCache.create(gfx::Primitive::cube());
+            scene->boxHandle = scene->textureCache.add(smp::loadEmbeddedTexture("container/container.jpg", true, true));
 
-            scene->vao.bind();
+            scene->renderResources.emplace(gl::RenderResources{ scene->meshCache,
+                                                                scene->materialCache,
+                                                                scene->shaderCache,
+                                                                scene->textureCache,
+                                                                scene->textureCubeCache,
+                                                                scene->samplerCache });
 
-            scene->vbo.bind();
-            scene->vbo.setData(CUBE_VERTICES, sizeof(CUBE_VERTICES));
-            scene->vao.setVertexLayout(scene->layout);
-            scene->vao.unbind();
-
-            scene->program = gl::ShaderProgram::fromSources(
-                { { gl::ShaderProgram::Stage::Vertex, VERT_SRC }, { gl::ShaderProgram::Stage::Fragment, FRAG_SRC } });
-            if (!scene->program.isValid())
             {
-                std::fprintf(
-                    stderr,
-                    "[lumenika::samples] WARNING: texturedCube::main(): shader program initialization failed\n");
+                gl::UnlitMaterial desc;
+                desc.color = { 1.f, 1.f, 1.f };
+                desc.diffuseMap = scene->boxHandle;
+                scene->cubeMaterial = desc.build(scene->shaderCache, scene->materialCache);
             }
 
-            scene->box = lmnk::samples::loadEmbeddedTexture("container/container.jpg");
-            if (!scene->box.isValid())
+            scene->geometryPass = scene->renderer.createPass<gl::GeometryPass>("Geometry");
+            scene->presentPass = scene->renderer.createPass<gl::PresentPass>("Present");
+            const bool rendererReady = scene->renderer.initialize(*scene->renderResources);
+
+            scene->geometryPass->setOutputSize(scene->textureCache, 800, 600);
+            scene->geometryPass->setClearColor(true, 0.01f, 0.01f, 0.01f, 1.0f);
+            scene->geometryPass->setClearDepth(true, 1.0f);
+            scene->presentPass->setInput(scene->geometryPass->colorOutput());
+            scene->presentPass->setTonemapEnabled(false);
+            scene->presentPass->setGammaEnabled(true);
+
+
+            const auto isValidTexture = [&](gfx::Texture2DHandle h) {
+                const gl::Texture2D* tex = scene->textureCache.get(h);
+                return tex != nullptr && tex->isValid();
+            };
+
+            scene->ready = rendererReady && scene->cubeHandle.isValid() && isValidTexture(scene->boxHandle) &&
+                           scene->cubeMaterial.isValid() && scene->geometryPass != nullptr &&
+                           scene->presentPass != nullptr && scene->geometryPass->colorOutput().isValid();
+
+            if (!scene->ready)
             {
-                std::fprintf(stderr, "[lumenika::samples] WARNING: texturedCube::main(): texture load failed\n");
+                std::fprintf(stderr, "[lumenika::samples] WARNING: texturedCube::main(): initialization incomplete\n");
             }
-
-            scene->program.bind();
-            scene->program.setUniform("uTex0", 0);
-            gl::ShaderProgram::unbind();
-
-            f.glEnable(gl::DEPTH_TEST);
         },
 
         // onRender
         [&](int width, int height) {
-            const auto& f = gl::Context::current().functions();
+            if (!scene || !scene->ready)
+            {
+                return;
+            }
+
+            const int safeW = (width > 0) ? width : 1;
+            const int safeH = (height > 0) ? height : 1;
+
+            if ((scene->geometryPass->outputWidth() != safeW || scene->geometryPass->outputHeight() != safeH) &&
+                (scene->lastAttemptedW != safeW || scene->lastAttemptedH != safeH))
+            {
+                scene->lastAttemptedW = safeW;
+                scene->lastAttemptedH = safeH;
+                scene->geometryPass->setOutputSize(scene->textureCache, safeW, safeH);
+                scene->presentPass->setInput(scene->geometryPass->colorOutput());
+            }
+
+            if (!scene->geometryPass->colorOutput().isValid())
+            {
+                return;
+            }
+
+            const auto& funcs = gl::Context::current().functions();
+            funcs.glViewport(0, 0, safeW, safeH);
 
             const float t = scene->clock.elapsed();
 
-            f.glViewport(0, 0, width, height);
-            f.glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
-            f.glClear(gl::COLOR_BUFFER_BIT | gl::DEPTH_BUFFER_BIT);
-
-            if (!scene->program.isValid())
-            {
-                return;
-            }
-
-            math::Mat4 rx, ry, model;
-            math::mat4RotateX(rx, t * 0.4f);
-            math::mat4RotateY(ry, t * 0.8f);
-            math::mat4Mul(model, ry, rx);
-
+            gl::FrameData frame;
             math::Mat4 view;
             math::mat4LookAt(view, 0.0f, 1.5f, 3.0f, 0.0f, 0.0f, 0.0f);
-
             math::Mat4 proj;
-            const float aspect = height > 0 ? static_cast<float>(width) / static_cast<float>(height) : 1.0f;
+            const float aspect = static_cast<float>(safeW) / static_cast<float>(safeH);
             math::mat4Perspective(proj, std::numbers::pi_v<float> / 4.0f, aspect, 0.1f, 100.0f);
+            math::Mat4 viewProj;
+            math::mat4Mul(viewProj, proj, view);
+            std::memcpy(frame.camera.view, view.data(), sizeof(frame.camera.view));
+            std::memcpy(frame.camera.proj, proj.data(), sizeof(frame.camera.proj));
+            std::memcpy(frame.camera.viewProj, viewProj.data(), sizeof(frame.camera.viewProj));
+            frame.camera.position[0] = 0.0f;
+            frame.camera.position[1] = 1.5f;
+            frame.camera.position[2] = 3.0f;
 
-            scene->program.bind();
-            scene->program.setUniformMat4("uModel", model.data());
-            scene->program.setUniformMat4("uView", view.data());
-            scene->program.setUniformMat4("uProj", proj.data());
+            scene->geometryPass->clearQueue();
 
-            if (!scene->box.isValid())
-            {
-                gl::ShaderProgram::unbind();
-                return;
-            }
+            math::Mat4 rx;
+            math::Mat4 ry;
+            math::mat4RotateX(rx, t * 0.4f);
+            math::mat4RotateY(ry, t * 0.8f);
 
-            scene->box.bind(0);
+            gfx::RenderCommand cubeCmd;
+            cubeCmd.mesh = scene->cubeHandle;
+            cubeCmd.material = scene->cubeMaterial;
+            math::mat4Mul(cubeCmd.transform, ry, rx);
+            scene->geometryPass->submit(cubeCmd);
 
-            scene->vao.bind();
-            f.glDrawArrays(gl::TRIANGLES, 0, 36);
-            scene->vao.unbind();
-
-            gl::Texture2D::unbind(0);
-            gl::ShaderProgram::unbind();
+            scene->renderer.setFrameData(frame);
+            scene->renderer.render();
         },
 
         // onShutdown
-        [&] {
-            scene.reset();
-            // VertexArray, Buffer, ShaderProgram and Texture2D cleaned up by RAII
-        });
+        [&] { scene.reset(); });
 }

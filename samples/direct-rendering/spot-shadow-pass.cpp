@@ -23,198 +23,7 @@ namespace smp = lmnk::samples;
 namespace
 {
     constexpr int SPOT_COUNT = 3;
-} // namespace
 
-static constexpr const char* LIT_VERT_SRC = R"glsl(
-    #version 450 core
-
-    layout(location = 0) in vec3 aPosition;
-    layout(location = 1) in vec3 aNormal;
-    layout(location = 2) in vec2 aUV;
-
-    out vec3 vFragPosWS;
-    out vec3 vNormalWS;
-    out vec2 vUV;
-
-    // binding = gfx::UboBindings::OBJECT_BLOCK
-    layout(std140, binding = 8) uniform ObjectBlock {
-        mat4 model;
-        mat4 normalMatrix;
-    } object;
-
-    layout(std140, binding = 0) uniform CameraBlock {
-        mat4 view;
-        mat4 proj;
-        mat4 viewProj;
-        vec3 position;
-        float _pad0;
-        vec3 direction;
-        float _pad1;
-    } camera;
-
-    void main()
-    {
-        vec4 worldPos = object.model * vec4(aPosition, 1.0);
-        gl_Position   = camera.viewProj * worldPos;
-        vFragPosWS    = worldPos.xyz;
-        vNormalWS     = normalize(mat3(object.normalMatrix) * aNormal);
-        vUV           = aUV;
-    }
-)glsl";
-
-static constexpr const char* LIT_FRAG_SRC = R"glsl(
-    #version 450 core
-
-    #define SPOT_COUNT 3
-
-    in vec3 vFragPosWS;
-    in vec3 vNormalWS;
-    in vec2 vUV;
-
-    out vec4 fragColor;
-
-    layout(std140, binding = 0) uniform CameraBlock {
-        mat4 view;
-        mat4 proj;
-        mat4 viewProj;
-        vec3 position;
-        float _pad0;
-        vec3 direction;
-        float _pad1;
-    } camera;
-
-    layout(std140, binding = 1) uniform AmbientBlock {
-        vec4 colorIntensity;
-    } ambient;
-
-    // binding = gfx::UboBindings::MATERIAL_BLOCK
-    layout(std140, binding = 16) uniform MaterialBlock {
-        vec4 baseColor_alpha;
-        vec4 specColor_shine;
-    } material;
-
-    uniform sampler2D uDiffuseMap;
-    uniform int uHasDiffuse;
-
-    uniform vec3 uSpotPosition[SPOT_COUNT];
-    uniform vec3 uSpotDirection[SPOT_COUNT];
-    uniform vec3 uSpotColor[SPOT_COUNT];
-    uniform float uSpotInnerCos[SPOT_COUNT];
-    uniform float uSpotOuterCos[SPOT_COUNT];
-    uniform mat4 uSpotLightSpace[SPOT_COUNT];
-    uniform sampler2D uSpotShadowMap[SPOT_COUNT];
-
-    float shadowFactor(int index, vec4 fragPosLS, vec3 N, vec3 L)
-    {
-        vec3 proj = fragPosLS.xyz / fragPosLS.w;
-        proj = proj * 0.5 + 0.5;
-
-        if (proj.z < 0.0 || proj.z > 1.0 || proj.x < 0.0 || proj.x > 1.0 || proj.y < 0.0 || proj.y > 1.0)
-        {
-            return 1.0;
-        }
-
-        float currentDepth = proj.z;
-        float bias = max(0.003 * (1.0 - dot(N, L)), 0.001);
-
-        float shadow = 0.0;
-        vec2 texelSize = 1.0 / textureSize(uSpotShadowMap[index], 0);
-        for (int x = -1; x <= 1; ++x)
-        {
-            for (int y = -1; y <= 1; ++y)
-            {
-                float pcfDepth = texture(uSpotShadowMap[index], proj.xy + vec2(x, y) * texelSize).r;
-                shadow += (currentDepth - bias) > pcfDepth ? 0.0 : 1.0;
-            }
-        }
-        return shadow / 9.0;
-    }
-
-    void main()
-    {
-        vec3 N = normalize(vNormalWS);
-        vec3 V = normalize(camera.position - vFragPosWS);
-
-        vec3 diffuseTex = (uHasDiffuse == 1) ? texture(uDiffuseMap, vUV).rgb * material.baseColor_alpha.rgb
-                                              : material.baseColor_alpha.rgb;
-
-        vec3 color = ambient.colorIntensity.rgb * ambient.colorIntensity.a * diffuseTex;
-
-        for (int i = 0; i < SPOT_COUNT; ++i)
-        {
-            vec3 toLight = uSpotPosition[i] - vFragPosWS;
-            float dist = length(toLight);
-            vec3 L = toLight / max(dist, 1e-4);
-
-            float cosAngle = dot(-L, normalize(uSpotDirection[i]));
-            float coneFactor = clamp(
-                (cosAngle - uSpotOuterCos[i]) / max(uSpotInnerCos[i] - uSpotOuterCos[i], 1e-4), 0.0, 1.0);
-            if (coneFactor <= 0.0)
-            {
-                continue;
-            }
-
-            vec3 H = normalize(L + V);
-            float diff = max(dot(N, L), 0.0);
-            float spec = pow(max(dot(N, H), 0.0), material.specColor_shine.w);
-
-            vec4 fragPosLS = uSpotLightSpace[i] * vec4(vFragPosWS, 1.0);
-            float shadow = shadowFactor(i, fragPosLS, N, L);
-
-            vec3 lightColor = uSpotColor[i] * coneFactor * shadow;
-            color += lightColor * diff * diffuseTex + lightColor * spec * material.specColor_shine.rgb;
-        }
-
-        fragColor = vec4(color, material.baseColor_alpha.a);
-    }
-)glsl";
-
-static constexpr const char* UNLIT_VERT_SRC = R"glsl(
-    #version 450 core
-
-    layout(location = 0) in vec3 aPosition;
-
-    // binding = gfx::UboBindings::OBJECT_BLOCK
-    layout(std140, binding = 8) uniform ObjectBlock {
-        mat4 model;
-        mat4 normalMatrix;
-    } object;
-
-    layout(std140, binding = 0) uniform CameraBlock {
-        mat4 view;
-        mat4 proj;
-        mat4 viewProj;
-        vec3 position;
-        float _pad0;
-        vec3 direction;
-        float _pad1;
-    } camera;
-
-    void main()
-    {
-        gl_Position = camera.viewProj * object.model * vec4(aPosition, 1.0);
-    }
-)glsl";
-
-static constexpr const char* UNLIT_FRAG_SRC = R"glsl(
-    #version 450 core
-
-    out vec4 fragColor;
-
-    // binding = gfx::UboBindings::MATERIAL_BLOCK
-    layout(std140, binding = 16) uniform MaterialBlock {
-        vec4 baseColor_alpha;
-        vec4 specColor_shine;
-    } material;
-
-    void main()
-    {
-        fragColor = vec4(material.baseColor_alpha.rgb, 1.0);
-    }
-)glsl";
-
-namespace
-{
     constexpr float ROCK_Y = 5.10f;
     constexpr float ROCK_SCALE = 0.52f;
 
@@ -232,76 +41,6 @@ namespace
     constexpr float SPOT_COLORS[SPOT_COUNT][3] = { { 1.0f, 0.30f, 0.30f },
                                                    { 0.30f, 1.0f, 0.30f },
                                                    { 0.30f, 0.55f, 1.0f } };
-
-    gfx::MaterialHandle makeLitMaterial(
-        gl::MaterialCache& materialCache,
-        gfx::ShaderHandle shader,
-        const gfx::RenderState& state,
-        float r,
-        float g,
-        float b,
-        float specR,
-        float specG,
-        float specB,
-        float shininess)
-    {
-        gfx::MaterialHandle handle = materialCache.create(shader, state);
-        if (gl::Material* mat = materialCache.get(handle))
-        {
-            gl::Material::GpuData block;
-            block.baseColorAlpha[0] = r;
-            block.baseColorAlpha[1] = g;
-            block.baseColorAlpha[2] = b;
-            block.specColorShine[0] = specR;
-            block.specColorShine[1] = specG;
-            block.specColorShine[2] = specB;
-            block.specColorShine[3] = shininess;
-            mat->setMaterialBlock(block);
-        }
-        return handle;
-    }
-
-    gfx::MaterialHandle makeUnlitMaterial(
-        gl::MaterialCache& materialCache, gfx::ShaderHandle shader, float r, float g, float b)
-    {
-        gfx::MaterialHandle handle = materialCache.create(shader, gfx::RenderState{});
-        if (gl::Material* mat = materialCache.get(handle))
-        {
-            gl::Material::GpuData block;
-            block.baseColorAlpha[0] = r;
-            block.baseColorAlpha[1] = g;
-            block.baseColorAlpha[2] = b;
-            block.baseColorAlpha[3] = 1.0f;
-            mat->setMaterialBlock(block);
-        }
-        return handle;
-    }
-
-    void setSpotUniforms(gl::Material& mat, int index, const scene::SpotLight& spot, const float lightSpace[16])
-    {
-        char name[32];
-
-        std::snprintf(name, sizeof(name), "uSpotPosition[%d]", index);
-        mat.setUniformVec3(name, spot.position);
-
-        std::snprintf(name, sizeof(name), "uSpotDirection[%d]", index);
-        mat.setUniformVec3(name, spot.direction);
-
-        const float colorIntensity[3] = { spot.color[0] * spot.intensity,
-                                          spot.color[1] * spot.intensity,
-                                          spot.color[2] * spot.intensity };
-        std::snprintf(name, sizeof(name), "uSpotColor[%d]", index);
-        mat.setUniformVec3(name, colorIntensity);
-
-        std::snprintf(name, sizeof(name), "uSpotInnerCos[%d]", index);
-        mat.setUniform(name, std::cos(spot.innerAngle));
-
-        std::snprintf(name, sizeof(name), "uSpotOuterCos[%d]", index);
-        mat.setUniform(name, std::cos(spot.outerAngle));
-
-        std::snprintf(name, sizeof(name), "uSpotLightSpace[%d]", index);
-        mat.setUniformMat4(name, lightSpace);
-    }
 } // namespace
 
 struct Scene
@@ -321,8 +60,6 @@ struct Scene
     gl::AxesPass* axesPass = nullptr;
     gl::PresentPass* presentPass = nullptr;
 
-    gfx::ShaderHandle litShaderHandle;
-    gfx::ShaderHandle unlitShaderHandle;
     gfx::MeshHandle rockHandle;
     gfx::MeshHandle markerSphereHandle;
 
@@ -377,68 +114,51 @@ int main()
 
             scene->markerSphereHandle = scene->meshCache.create(gfx::Primitive::uvSphere());
 
-            scene->litShaderHandle =
-                scene->shaderCache.compile({ { gl::ShaderProgram::Stage::Vertex, LIT_VERT_SRC },
-                                             { gl::ShaderProgram::Stage::Fragment, LIT_FRAG_SRC } });
-            scene->unlitShaderHandle =
-                scene->shaderCache.compile({ { gl::ShaderProgram::Stage::Vertex, UNLIT_VERT_SRC },
-                                             { gl::ShaderProgram::Stage::Fragment, UNLIT_FRAG_SRC } });
-
             scene->rockDiffuseHandle =
                 scene->textureCache.add(smp::loadEmbeddedTexture("obj/rock/rock.png", true, true));
             scene->terrainDiffuseHandle = scene->textureCache.add(
                 smp::loadEmbeddedTexture("rocky_terrain_1k/rocky_terrain_diff_1k.jpg", true, true));
 
-            scene->rockMaterial = makeLitMaterial(
-                scene->materialCache,
-                scene->litShaderHandle,
-                gfx::RenderState{},
-                0.75f,
-                0.75f,
-                0.75f,
-                0.25f,
-                0.25f,
-                0.25f,
-                16.0f);
-            if (gl::Material* mat = scene->materialCache.get(scene->rockMaterial))
-            {
-                mat->setUniform("uHasDiffuse", scene->rockDiffuseHandle.isValid() ? 1 : 0);
-                if (scene->rockDiffuseHandle.isValid())
-                {
-                    mat->setTexture("uDiffuseMap", scene->rockDiffuseHandle);
-                }
-            }
+            scene->renderResources.emplace(gl::RenderResources{ scene->meshCache,
+                                                                scene->materialCache,
+                                                                scene->shaderCache,
+                                                                scene->textureCache,
+                                                                scene->textureCubeCache,
+                                                                scene->samplerCache });
 
-            gfx::RenderState floorState;
-            floorState.cullFace = false;
-            scene->floorMaterial = makeLitMaterial(
-                scene->materialCache,
-                scene->litShaderHandle,
-                floorState,
-                0.35f,
-                0.35f,
-                0.35f,
-                0.03f,
-                0.03f,
-                0.03f,
-                3.0f);
-            if (gl::Material* mat = scene->materialCache.get(scene->floorMaterial))
             {
-                mat->setUniform("uHasDiffuse", scene->terrainDiffuseHandle.isValid() ? 1 : 0);
-                if (scene->terrainDiffuseHandle.isValid())
+                gl::BlinnPhongMaterial desc;
+                desc.diffuseColor = { 0.75f, 0.75f, 0.75f };
+                desc.specularColor = { 0.25f, 0.25f, 0.25f };
+                desc.shininess = 16.0f;
+                desc.diffuseMap = scene->rockDiffuseHandle;
+                desc.hasPunctualLights = true;
+                desc.hasPunctualShadows = true;
+                scene->rockMaterial = desc.build(*scene->renderResources);
+            }
+            {
+                gl::BlinnPhongMaterial desc;
+                desc.diffuseColor = { 0.35f, 0.35f, 0.35f };
+                desc.specularColor = { 0.03f, 0.03f, 0.03f };
+                desc.shininess = 3.0f;
+                desc.diffuseMap = scene->terrainDiffuseHandle;
+                desc.hasPunctualLights = true;
+                desc.hasPunctualShadows = true;
+                scene->floorMaterial = desc.build(*scene->renderResources);
+                if (gl::Material* mat = scene->materialCache.get(scene->floorMaterial))
                 {
-                    mat->setTexture("uDiffuseMap", scene->terrainDiffuseHandle);
+                    gfx::RenderState state = mat->renderState();
+                    state.cullFace = false;
+                    mat->setRenderState(state);
                 }
             }
 
             for (int i = 0; i < SPOT_COUNT; ++i)
             {
-                scene->markerMaterials[static_cast<std::size_t>(i)] = makeUnlitMaterial(
-                    scene->materialCache,
-                    scene->unlitShaderHandle,
-                    SPOT_COLORS[i][0] * 1.2f,
-                    SPOT_COLORS[i][1] * 1.2f,
-                    SPOT_COLORS[i][2] * 1.2f);
+                gl::UnlitMaterial desc;
+                desc.color = { SPOT_COLORS[i][0] * 1.2f, SPOT_COLORS[i][1] * 1.2f, SPOT_COLORS[i][2] * 1.2f };
+                scene->markerMaterials[static_cast<std::size_t>(i)] =
+                    desc.build(scene->shaderCache, scene->materialCache);
             }
 
             scene->shadowPass = scene->renderer.createPass<gl::SpotShadowPass>("Shadow");
@@ -449,27 +169,7 @@ int main()
 
             scene->shadowPass->setResolution(scene->textureCache, SHADOW_RESOLUTION, SHADOW_RESOLUTION);
 
-            const bool rendererReady =
-                scene->renderer.initialize(scene->renderResources.emplace(gl::RenderResources{ scene->meshCache,
-                                                                                               scene->materialCache,
-                                                                                               scene->shaderCache,
-                                                                                               scene->textureCache,
-                                                                                               scene->textureCubeCache,
-                                                                                               scene->samplerCache }));
-
-            for (int i = 0; i < SPOT_COUNT; ++i)
-            {
-                char name[32];
-                std::snprintf(name, sizeof(name), "uSpotShadowMap[%d]", i);
-                if (gl::Material* mat = scene->materialCache.get(scene->rockMaterial))
-                {
-                    mat->setTexture(name, scene->shadowPass->depthOutput(i));
-                }
-                if (gl::Material* mat = scene->materialCache.get(scene->floorMaterial))
-                {
-                    mat->setTexture(name, scene->shadowPass->depthOutput(i));
-                }
-            }
+            const bool rendererReady = scene->renderer.initialize(*scene->renderResources);
 
             scene->geometryPass->setOutputSize(scene->textureCache, 1280, 720);
             scene->geometryPass->setClearColor(true, 0.02f, 0.02f, 0.04f, 1.0f);
@@ -496,7 +196,6 @@ int main()
             };
 
             scene->ready = rendererReady && scene->rockHandle.isValid() && scene->markerSphereHandle.isValid() &&
-                           scene->litShaderHandle.isValid() && scene->unlitShaderHandle.isValid() &&
                            textureLoaded(scene->rockDiffuseHandle) && textureLoaded(scene->terrainDiffuseHandle) &&
                            scene->rockMaterial.isValid() && scene->floorMaterial.isValid() &&
                            scene->markerMaterials[0].isValid() && scene->markerMaterials[1].isValid() &&
@@ -587,6 +286,7 @@ int main()
                     SPOT_FAR);
 
                 scene->shadowPass->addLight(spots[static_cast<std::size_t>(i)]);
+                frame.lights.push_back(spots[static_cast<std::size_t>(i)].toGpuData());
 
                 gfx::RenderCommand markerCmd;
                 markerCmd.mesh = scene->markerSphereHandle;
@@ -626,22 +326,15 @@ int main()
             scene->geometryPass->submit(rockCmd);
             scene->shadowPass->submit(rockCmd);
 
-            scene->renderer.setFrameData(frame);
-            scene->renderer.render();
-
+            frame.spotShadowCount = SPOT_COUNT;
             for (int i = 0; i < SPOT_COUNT; ++i)
             {
-                if (gl::Material* mat = scene->materialCache.get(scene->rockMaterial))
-                {
-                    setSpotUniforms(
-                        *mat, i, spots[static_cast<std::size_t>(i)], scene->shadowPass->lightSpaceMatrix(i));
-                }
-                if (gl::Material* mat = scene->materialCache.get(scene->floorMaterial))
-                {
-                    setSpotUniforms(
-                        *mat, i, spots[static_cast<std::size_t>(i)], scene->shadowPass->lightSpaceMatrix(i));
-                }
+                frame.spotShadowMaps[static_cast<std::size_t>(i)] = scene->shadowPass->depthOutput(i);
+                frame.spotLightSpaceMatrices[static_cast<std::size_t>(i)] = scene->shadowPass->lightSpaceMatrix(i);
             }
+
+            scene->renderer.setFrameData(frame);
+            scene->renderer.render();
         },
 
         // onShutdown

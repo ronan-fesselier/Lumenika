@@ -141,6 +141,7 @@ struct Scene
 
     gl::Renderer renderer;
     gl::GeometryPass* geometryPass = nullptr;
+    gl::PresentPass* presentPass = nullptr;
 
     gfx::ShaderHandle shaderHandle;
 
@@ -167,6 +168,9 @@ struct Scene
     bool hasMouse = false;
     int lastMouseX = 0;
     int lastMouseY = 0;
+
+    int lastAttemptedW = 0;
+    int lastAttemptedH = 0;
 
     bool ready = false;
 };
@@ -253,7 +257,15 @@ int main()
                                                                 scene->samplerCache });
 
             scene->geometryPass = scene->renderer.createPass<gl::GeometryPass>("Geometry");
+            scene->presentPass = scene->renderer.createPass<gl::PresentPass>("Present");
             const bool rendererReady = scene->renderer.initialize(*scene->renderResources);
+
+            scene->geometryPass->setOutputSize(scene->textureCache, 1100, 700);
+            scene->geometryPass->setClearColor(true, 0.08f, 0.10f, 0.14f, 1.0f);
+            scene->geometryPass->setClearDepth(true, 1.0f);
+            scene->presentPass->setInput(scene->geometryPass->colorOutput());
+            scene->presentPass->setTonemapEnabled(false);
+            scene->presentPass->setGammaEnabled(false);
 
             scene->orbitCamera.distance = 7.f;
             scene->orbitCamera.target[1] = 0.3f;
@@ -268,7 +280,8 @@ int main()
                            scene->cubeMaterial.isValid() && scene->sphereMaterial.isValid() &&
                            scene->quadMaterial.isValid() && isValidTexture(scene->toyboxDiffuseHandle) &&
                            isValidTexture(scene->toyboxNormalHandle) && isValidTexture(scene->brickDiffuseHandle) &&
-                           isValidTexture(scene->brickNormalHandle) && scene->geometryPass != nullptr;
+                           isValidTexture(scene->brickNormalHandle) && scene->geometryPass != nullptr &&
+                           scene->presentPass != nullptr && scene->geometryPass->colorOutput().isValid();
 
             if (!scene->ready)
             {
@@ -286,14 +299,29 @@ int main()
                 return;
             }
 
+            const int safeW = (width > 0) ? width : 1;
+            const int safeH = (height > 0) ? height : 1;
+
+            if ((scene->geometryPass->outputWidth() != safeW || scene->geometryPass->outputHeight() != safeH) &&
+                (scene->lastAttemptedW != safeW || scene->lastAttemptedH != safeH))
+            {
+                scene->lastAttemptedW = safeW;
+                scene->lastAttemptedH = safeH;
+                scene->geometryPass->setOutputSize(scene->textureCache, safeW, safeH);
+                scene->presentPass->setInput(scene->geometryPass->colorOutput());
+            }
+
+            if (!scene->geometryPass->colorOutput().isValid())
+            {
+                return;
+            }
+
             const auto& funcs = gl::Context::current().functions();
-            funcs.glViewport(0, 0, width, height);
-            funcs.glClearColor(0.08f, 0.10f, 0.14f, 1.0f);
-            funcs.glClear(gl::COLOR_BUFFER_BIT | gl::DEPTH_BUFFER_BIT);
+            funcs.glViewport(0, 0, safeW, safeH);
 
             gl::FrameData frame;
             frame.camera = scene->orbitCamera.toGpuData(
-                0.785f, static_cast<float>(width) / static_cast<float>(height), 0.1f, 100.f);
+                0.785f, static_cast<float>(safeW) / static_cast<float>(safeH), 0.1f, 100.f);
 
             scene::AmbientLight ambient;
             ambient.color[0] = ambient.color[1] = ambient.color[2] = 1.f;
