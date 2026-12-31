@@ -45,7 +45,9 @@ set(LUMENIKA_GL_CORE_SOURCES
 )
 
 set(LUMENIKA_GL_MATERIAL_SOURCES
+    src/gl/material/BlinnPhong.cpp
     src/gl/material/Material.cpp
+    src/gl/material/Unlit.cpp
 )
 
 set(LUMENIKA_GL_MESH_SOURCES

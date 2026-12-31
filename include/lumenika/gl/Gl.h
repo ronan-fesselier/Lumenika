@@ -20,7 +20,10 @@
 #include "core/Context.h"
 #include "core/GlDefinitions.h"
 
+#include "material/BlinnPhong.h"
 #include "material/Material.h"
+#include "material/ShaderFeatures.h"
+#include "material/Unlit.h"
 
 #include "mesh/Mesh.h"
 
@@ -36,6 +39,7 @@
 #include "pipeline/FrameData.h"
 #include "pipeline/ObjectBlock.h"
 #include "pipeline/Renderer.h"
+#include "pipeline/ShadowMatricesBlock.h"
 #include "pipeline/RenderResources.h"
 #include "pipeline/RenderState.h"
 #include "pipeline/RenderTarget.h"

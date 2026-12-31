@@ -5,9 +5,11 @@
  * \brief Declares the frame renderer orchestrating an ordered list of render passes.
  */
 
+#include "lumenika/gl/core/buffers/ShaderStorageBuffer.h"
 #include "lumenika/gl/core/buffers/UniformBuffer.h"
 #include "lumenika/gl/pipeline/FrameData.h"
 #include "lumenika/gl/pipeline/RenderResources.h"
+#include "lumenika/gl/pipeline/ShadowMatricesBlock.h"
 #include "lumenika/gl/pipeline/passes/RenderPass.h"
 
 #include <GlExport.h>
@@ -132,5 +134,8 @@ namespace lmnk::gl
         std::optional<UniformBuffer<scene::Camera::GpuData>> m_cameraUbo;
         std::optional<UniformBuffer<scene::AmbientLight::GpuData>> m_ambientUbo;
         std::optional<UniformBuffer<scene::DirectionalLight::GpuData>> m_directionalUbo;
+        std::optional<UniformBuffer<ShadowMatricesBlockData>> m_shadowMatricesUbo;
+        std::optional<ShaderStorageBuffer<scene::PunctualLight::GpuData>> m_punctualLightsSsbo;
+        std::vector<scene::PunctualLight::GpuData> m_orderedLights;
     };
 } // namespace lmnk::gl

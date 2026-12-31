@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <algorithm>
+#include <optional>
 #include <utility>
 
 namespace lmnk::gl
@@ -27,6 +28,23 @@ namespace lmnk::gl
         static_assert(MATERIAL_UNIT_COUNT <= 64, "material unit range must fit in a uint64_t bitmask");
 
         thread_local std::uint64_t s_materialOwnedUnits = 0;
+
+        std::optional<GLuint> reservedMaterialUnit(std::string_view name) noexcept
+        {
+            if (name == "uDiffuseMap")
+            {
+                return gfx::TextureBindings::MATERIAL_SLOT_0;
+            }
+            if (name == "uNormalMap")
+            {
+                return gfx::TextureBindings::MATERIAL_SLOT_1;
+            }
+            if (name == "uSpecularMap")
+            {
+                return gfx::TextureBindings::MATERIAL_SLOT_2;
+            }
+            return std::nullopt;
+        }
     } // namespace
 
     Material Material::create(gfx::ShaderHandle shader, gfx::RenderState state)
@@ -233,6 +251,24 @@ namespace lmnk::gl
         GLuint unit = gfx::TextureBindings::USER_MATERIAL_FIRST_UNIT;
         for (const auto& [name, handle] : m_textures)
         {
+            const Texture2D* tex = textureCache.get(handle);
+            if (!tex)
+            {
+                std::fprintf(
+                    stderr,
+                    "[lumenika::gl] WARNING: Material::bind(): missing texture handle (%llu) for sampler '%s'\n",
+                    static_cast<unsigned long long>(handle.id),
+                    name.c_str());
+                continue;
+            }
+
+            if (const auto reservedUnit = reservedMaterialUnit(name); reservedUnit.has_value())
+            {
+                tex->bind(*reservedUnit);
+                shader->setUniform(name, static_cast<int>(*reservedUnit));
+                continue;
+            }
+
             if (unit > gfx::TextureBindings::USER_MATERIAL_LAST_UNIT)
             {
                 std::fprintf(
@@ -240,24 +276,13 @@ namespace lmnk::gl
                     "[lumenika::gl] WARNING: Material::bind(): too many textures bound, sampler '%s' exceeds the "
                     "user material unit range\n",
                     name.c_str());
-                break;
+                continue;
             }
 
-            if (const Texture2D* tex = textureCache.get(handle))
-            {
-                tex->bind(unit);
-                shader->setUniform(name, static_cast<int>(unit));
-                s_materialOwnedUnits |= (std::uint64_t{ 1 } << (unit - gfx::TextureBindings::USER_MATERIAL_FIRST_UNIT));
-                ++unit;
-            }
-            else
-            {
-                std::fprintf(
-                    stderr,
-                    "[lumenika::gl] WARNING: Material::bind(): missing texture handle (%llu) for sampler '%s'\n",
-                    static_cast<unsigned long long>(handle.id),
-                    name.c_str());
-            }
+            tex->bind(unit);
+            shader->setUniform(name, static_cast<int>(unit));
+            s_materialOwnedUnits |= (std::uint64_t{ 1 } << (unit - gfx::TextureBindings::USER_MATERIAL_FIRST_UNIT));
+            ++unit;
         }
     }
 } // namespace lmnk::gl
