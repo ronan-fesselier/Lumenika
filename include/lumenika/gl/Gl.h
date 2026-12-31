@@ -38,6 +38,7 @@
 #include "pipeline/passes/SkyboxPass.h"
 #include "pipeline/passes/SpotShadowPass.h"
 #include "pipeline/passes/TransparentPass.h"
+#include "pipeline/passes/WboitPass.h"
 #include "pipeline/FrameData.h"
 #include "pipeline/ObjectBlock.h"
 #include "pipeline/Renderer.h"

@@ -89,6 +89,7 @@
 - `PointShadowPass`: depth-only shadow pass producing up to `gfx::PipelineLimits::MAX_POINT_SHADOWS` per-light depth cube maps per frame, each rendered in one pass via a geometry shader amplifying triangles to all 6 faces through `gl_Layer`, with `addLight()`/`depthOutput()`/`farPlane()`
 - `PostProcessPass`: generic fullscreen post-processing pass compiling a caller-supplied fragment shader against the shared `fullscreen.vert`, with `setEffectSource()`/`setUniformFloat()`/`setUniformVec3()` and its own color render target
 - `SkyboxPass`: draws a cube map background behind opaque geometry, sharing `GeometryPass`'s color/depth render target like `GridPass`/`AxesPass`
+- `WboitPass`: weighted blended order-independent transparency pass, accumulating lit color and coverage into two MRT render targets (depth-tested against `GeometryPass`'s depth, no depth write) without CPU sorting, then compositing the result into the target color texture with a fullscreen pass
 
 ##### resources
 
