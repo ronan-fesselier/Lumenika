@@ -184,6 +184,7 @@
 - `direct-rendering/directional-shadow-pass`: orbiting rocks over a floor with directional-light shadow mapping via `DirectionalShadowPass` and `BlinnPhongMaterial::hasDirectionalShadow`, composited with `GridPass`/`AxesPass`
 - `direct-rendering/spot-shadow-pass`: three orbiting RGB spot lights casting individual shadows onto a floor and a levitating rock via `SpotShadowPass` and `BlinnPhongMaterial::hasPunctualLights`/`hasPunctualShadows`
 - `direct-rendering/point-shadow-pass`: one orbiting point light casting an omnidirectional shadow onto a floor and a levitating rock via `PointShadowPass` and `BlinnPhongMaterial::hasPunctualLights`/`hasPunctualShadows`, PCF-filtered with a 20-sample disk kernel
+- `direct-rendering/material-permutations`: four spheres showcasing Blinn-Phong permutations (flat+punctual lights, diffuse map, diffuse+normal map, diffuse+normal+directional shadow), a specular-mapped shadow-receiving floor, a rotating occluder cube, combined `DirectionalShadowPass`/`PointShadowPass` shadowing via `BlinnPhongMaterial::hasDirectionalShadow`/`hasPunctualLights`/`hasPunctualShadows`, and unlit markers for the directional light origin and orbiting point light
 
 ### Changed
 
