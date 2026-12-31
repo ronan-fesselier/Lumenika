@@ -191,6 +191,7 @@
 - `direct-rendering/material-permutations`: four spheres showcasing Blinn-Phong permutations (flat+punctual lights, diffuse map, diffuse+normal map, diffuse+normal+directional shadow), a specular-mapped shadow-receiving floor, a rotating occluder cube, combined `DirectionalShadowPass`/`PointShadowPass` shadowing via `BlinnPhongMaterial::hasDirectionalShadow`/`hasPunctualLights`/`hasPunctualShadows`, and unlit markers for the directional light origin and orbiting point light
 - `direct-rendering/postprocess-pass`: cube/sphere/floor drawn via `GeometryPass`, chained through `PostProcessPass` into `PresentPass`, left click cycles between three fullscreen effects (neutral gamma-only, monochrome + scanlines, chromatic aberration + film grain + vignette)
 - `direct-rendering/skybox-pass`: brick cube/sphere and a rocky terrain ground plane with directional shadow mapping via `DirectionalShadowPass`, composited against a `SkyboxPass` cube map background with `GridPass`/`AxesPass` overlays, presented through `PresentPass` with ACES tonemap and gamma correction
+- `direct-rendering/wboit-pass`: one opaque cube and three overlapping alpha-blended spheres (red/green/blue) rendered without CPU sorting via `WboitPass`, with `GridPass`/`AxesPass` overlays
 
 ### Changed
 
