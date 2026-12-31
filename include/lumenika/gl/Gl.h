@@ -30,6 +30,7 @@
 #include "pipeline/passes/GridPass.h"
 #include "pipeline/passes/PresentPass.h"
 #include "pipeline/passes/RenderPass.h"
+#include "pipeline/passes/SpotShadowPass.h"
 #include "pipeline/passes/TransparentPass.h"
 #include "pipeline/FrameData.h"
 #include "pipeline/ObjectBlock.h"

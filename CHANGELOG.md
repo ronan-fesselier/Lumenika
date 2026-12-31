@@ -81,6 +81,7 @@
 - `AxesPass`: overlay pass drawing world-space XYZ axes into a target color/depth texture pair
 - `TransparentPass`: back-to-front sorted alpha-blended pass, each command drawn twice (back then front faces) so convex transparent objects composite correctly against themselves
 - `DirectionalShadowPass`: depth-only shadow pass for directional lights, with `buildLightSpaceMatrix()` normalizing the light direction internally and PCF-filtered depth output
+- `SpotShadowPass`: depth-only shadow pass producing up to `gfx::PipelineLimits::MAX_SPOT_SHADOWS` per-light 2D shadow maps per frame, with `addLight()`/`lightSpaceMatrix()`/`depthOutput()`
 
 ##### resources
 
