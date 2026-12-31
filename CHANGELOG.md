@@ -164,6 +164,7 @@
 
 - `lmnk::samples::Clock`: steady-clock helper for per-frame delta time and total elapsed time
 - `lmnk::samples::loadEmbeddedTexture()`: decodes an embedded image resource via stb_image into a `gl::Texture2D`
+- `lmnk::samples::loadEmbeddedTextureCube()`: decodes six embedded face images via stb_image into a `gl::TextureCube`, caller-supplied face file names ordered +X,-X,+Y,-Y,+Z,-Z
 
 - `basic/hello-triangle`: colored triangle demo
 - `basic/textured-cube`: textured rotating cube with embedded resources, drawn through `gl::Renderer`/`GeometryPass`/`PresentPass` with `UnlitMaterial`
@@ -188,6 +189,7 @@
 - `direct-rendering/point-shadow-pass`: one orbiting point light casting an omnidirectional shadow onto a floor and a levitating rock via `PointShadowPass` and `BlinnPhongMaterial::hasPunctualLights`/`hasPunctualShadows`, PCF-filtered with a 20-sample disk kernel
 - `direct-rendering/material-permutations`: four spheres showcasing Blinn-Phong permutations (flat+punctual lights, diffuse map, diffuse+normal map, diffuse+normal+directional shadow), a specular-mapped shadow-receiving floor, a rotating occluder cube, combined `DirectionalShadowPass`/`PointShadowPass` shadowing via `BlinnPhongMaterial::hasDirectionalShadow`/`hasPunctualLights`/`hasPunctualShadows`, and unlit markers for the directional light origin and orbiting point light
 - `direct-rendering/postprocess-pass`: cube/sphere/floor drawn via `GeometryPass`, chained through `PostProcessPass` into `PresentPass`, left click cycles between three fullscreen effects (neutral gamma-only, monochrome + scanlines, chromatic aberration + film grain + vignette)
+- `direct-rendering/skybox-pass`: brick cube/sphere and a rocky terrain ground plane with directional shadow mapping via `DirectionalShadowPass`, composited against a `SkyboxPass` cube map background with `GridPass`/`AxesPass` overlays, presented through `PresentPass` with ACES tonemap and gamma correction
 
 ### Changed
 

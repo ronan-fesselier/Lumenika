@@ -1,5 +1,6 @@
 #include "app/App.h"
 #include "app/Clock.h"
+#include "app/TextureCubeLoader.h"
 #include "app/TextureLoader.h"
 
 #include <lumenika/Lumenika.h>
@@ -127,79 +128,6 @@ static constexpr float SKY_VERTICES[] = {
 };
 // clang-format on
 
-// Texture helper
-static gl::TextureCube loadEmbeddedTextureCube(const char* base)
-{
-    static constexpr const char* s_faces[6] = { "right.jpg",  "left.jpg",  "top.jpg",
-                                                "bottom.jpg", "front.jpg", "back.jpg" };
-
-    gl::TextureCube::FaceData faces[6]{};
-    unsigned char* decoded[6]{};
-
-    for (int i = 0; i < 6; ++i)
-    {
-        char name[256]{};
-        std::snprintf(name, sizeof(name), "%s/%s", base, s_faces[i]);
-
-        const auto* res = lmnk::samples::textures::find(name);
-        if (!res)
-        {
-            std::fprintf(
-                stderr, "[lumenika::samples] WARNING: loadEmbeddedTextureCube(): cubemap face not found: %s\n", name);
-            for (unsigned char* p : decoded)
-            {
-                if (p)
-                {
-                    stbi_image_free(p);
-                }
-            }
-            return {};
-        }
-
-        int w = 0;
-        int h = 0;
-        int c = 0;
-        stbi_set_flip_vertically_on_load(0);
-        decoded[i] = stbi_load_from_memory(
-            reinterpret_cast<const stbi_uc*>(res->data), static_cast<int>(res->size), &w, &h, &c, 4);
-        if (!decoded[i])
-        {
-            std::fprintf(
-                stderr, "[lumenika::samples] WARNING: loadEmbeddedTextureCube(): cubemap decode failed: %s\n", name);
-            for (unsigned char* p : decoded)
-            {
-                if (p)
-                {
-                    stbi_image_free(p);
-                }
-            }
-            return {};
-        }
-
-        faces[i] = { decoded[i], w, h };
-    }
-
-    auto cube = gl::TextureCube::fromMemory(
-        faces,
-        { .generateMipmaps = true,
-          .minFilter = gl::TextureCube::Filter::LinearMipmapLinear,
-          .magFilter = gl::TextureCube::Filter::Linear,
-          .wrapS = gl::TextureCube::Wrap::ClampToEdge,
-          .wrapT = gl::TextureCube::Wrap::ClampToEdge,
-          .wrapR = gl::TextureCube::Wrap::ClampToEdge,
-          .internalFormat = gl::TextureCube::InternalFormat::RGBA8 });
-
-    for (unsigned char* p : decoded)
-    {
-        if (p)
-        {
-            stbi_image_free(p);
-        }
-    }
-
-    return cube;
-}
-
 struct Scene
 {
     gl::VertexArray boxVao;
@@ -269,8 +197,11 @@ int main()
             scene->skyVao.setVertexLayout(scene->skyLayout);
             scene->skyVao.unbind();
 
+            static constexpr const char* FJORDS_FACE_NAMES[6] = { "right.jpg",  "left.jpg",  "top.jpg",
+                                                                  "bottom.jpg", "front.jpg", "back.jpg" };
+
             scene->boxTexture = lmnk::samples::loadEmbeddedTexture("container/container.jpg");
-            scene->skyTexture = loadEmbeddedTextureCube("skyboxes/fjords");
+            scene->skyTexture = lmnk::samples::loadEmbeddedTextureCube("skyboxes/fjords", false, FJORDS_FACE_NAMES);
 
             if (scene->boxProgram.isValid())
             {
