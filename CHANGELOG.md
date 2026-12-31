@@ -88,6 +88,7 @@
 - `SpotShadowPass`: depth-only shadow pass producing up to `gfx::PipelineLimits::MAX_SPOT_SHADOWS` per-light 2D shadow maps per frame, with `addLight()`/`lightSpaceMatrix()`/`depthOutput()`
 - `PointShadowPass`: depth-only shadow pass producing up to `gfx::PipelineLimits::MAX_POINT_SHADOWS` per-light depth cube maps per frame, each rendered in one pass via a geometry shader amplifying triangles to all 6 faces through `gl_Layer`, with `addLight()`/`depthOutput()`/`farPlane()`
 - `PostProcessPass`: generic fullscreen post-processing pass compiling a caller-supplied fragment shader against the shared `fullscreen.vert`, with `setEffectSource()`/`setUniformFloat()`/`setUniformVec3()` and its own color render target
+- `SkyboxPass`: draws a cube map background behind opaque geometry, sharing `GeometryPass`'s color/depth render target like `GridPass`/`AxesPass`
 
 ##### resources
 

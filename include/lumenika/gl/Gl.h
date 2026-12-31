@@ -35,6 +35,7 @@
 #include "pipeline/passes/PostProcessPass.h"
 #include "pipeline/passes/PresentPass.h"
 #include "pipeline/passes/RenderPass.h"
+#include "pipeline/passes/SkyboxPass.h"
 #include "pipeline/passes/SpotShadowPass.h"
 #include "pipeline/passes/TransparentPass.h"
 #include "pipeline/FrameData.h"
