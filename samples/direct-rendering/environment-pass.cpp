@@ -30,10 +30,7 @@ struct Scene
     gl::MaterialCache materialCache;
     std::optional<gl::RenderResources> renderResources;
 
-    gl::Renderer renderer;
-    gl::GeometryPass* geometryPass = nullptr;
-    gl::SkyboxPass* skyboxPass = nullptr;
-    gl::PresentPass* presentPass = nullptr;
+    gl::ForwardRenderPath path;
 
     gfx::MeshHandle sphereHandle;
     gfx::TextureCubeHandle skyboxHandle;
@@ -91,32 +88,19 @@ int main()
             scene->skyboxHandle =
                 scene->textureCubeCache.add(smp::loadEmbeddedTextureCube("skyboxes/fjords", true, FJORDS_FACE_NAMES));
 
-            scene->geometryPass = scene->renderer.createPass<gl::GeometryPass>("Geometry");
-            scene->skyboxPass = scene->renderer.createPass<gl::SkyboxPass>("Skybox");
-            scene->presentPass = scene->renderer.createPass<gl::PresentPass>("Present");
+            scene->path.setSkybox(scene->skyboxHandle);
 
-            scene->geometryPass->setOutputSize(scene->textureCache, 1000, 700);
+            scene->path.setClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+            scene->path.setTonemapEnabled(true);
+            scene->path.setGammaEnabled(true);
 
-            const bool rendererReady = scene->renderer.initialize(*scene->renderResources);
-
-            scene->geometryPass->setClearColor(true, 0.1f, 0.1f, 0.1f, 1.0f);
-            scene->geometryPass->setClearDepth(true, 1.0f);
-
-            scene->skyboxPass->setTargetTextures(
-                scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
-            scene->skyboxPass->setCubeMap(scene->skyboxHandle);
-
-            scene->presentPass->setInput(scene->geometryPass->colorOutput());
-            scene->presentPass->setTonemapEnabled(true);
-            scene->presentPass->setGammaEnabled(true);
+            const bool pathReady = scene->path.initialize(*scene->renderResources, 1000, 700);
 
             scene->orbitCamera.distance = 5.0f;
             scene->orbitCamera.elevation = 0.4f;
 
-            scene->ready = rendererReady && scene->sphereHandle.isValid() && scene->skyboxHandle.isValid() &&
-                           scene->sphereMaterial.isValid() && scene->geometryPass != nullptr &&
-                           scene->skyboxPass != nullptr && scene->presentPass != nullptr &&
-                           scene->geometryPass->colorOutput().isValid();
+            scene->ready = pathReady && scene->sphereHandle.isValid() && scene->skyboxHandle.isValid() &&
+                           scene->sphereMaterial.isValid();
 
             if (!scene->ready)
             {
@@ -137,20 +121,11 @@ int main()
             const int safeW = (width > 0) ? width : 1;
             const int safeH = (height > 0) ? height : 1;
 
-            if ((scene->geometryPass->outputWidth() != safeW || scene->geometryPass->outputHeight() != safeH) &&
-                (scene->lastAttemptedW != safeW || scene->lastAttemptedH != safeH))
+            if (scene->lastAttemptedW != safeW || scene->lastAttemptedH != safeH)
             {
                 scene->lastAttemptedW = safeW;
                 scene->lastAttemptedH = safeH;
-                scene->geometryPass->setOutputSize(scene->textureCache, safeW, safeH);
-                scene->skyboxPass->setTargetTextures(
-                    scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
-                scene->presentPass->setInput(scene->geometryPass->colorOutput());
-            }
-
-            if (!scene->geometryPass->colorOutput().isValid())
-            {
-                return;
+                scene->path.setOutputSize(safeW, safeH);
             }
 
             const auto& funcs = gl::Context::current().functions();
@@ -176,7 +151,7 @@ int main()
             frame.hasEnvMap = true;
             frame.envMap = scene->skyboxHandle;
 
-            scene->geometryPass->clearQueue();
+            scene->path.geometryPass().clearQueue();
 
             scene->time += scene->clock.tick();
 
@@ -184,10 +159,9 @@ int main()
             sphereCmd.mesh = scene->sphereHandle;
             sphereCmd.material = scene->sphereMaterial;
             math::mat4Translate(sphereCmd.transform, 0.0f, 0.0f, 0.0f);
-            scene->geometryPass->submit(sphereCmd);
+            scene->path.geometryPass().submit(sphereCmd);
 
-            scene->renderer.setFrameData(frame);
-            scene->renderer.render();
+            scene->path.render(frame);
         },
 
         // onShutdown

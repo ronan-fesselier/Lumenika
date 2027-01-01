@@ -53,12 +53,8 @@ struct Scene
     gl::MaterialCache materialCache;
     std::optional<gl::RenderResources> renderResources;
 
-    gl::Renderer renderer;
+    gl::ForwardRenderPath path;
     gl::SpotShadowPass* shadowPass = nullptr;
-    gl::GeometryPass* geometryPass = nullptr;
-    gl::GridPass* gridPass = nullptr;
-    gl::AxesPass* axesPass = nullptr;
-    gl::PresentPass* presentPass = nullptr;
 
     gfx::MeshHandle rockHandle;
     gfx::MeshHandle markerSphereHandle;
@@ -161,30 +157,21 @@ int main()
                     desc.build(scene->shaderCache, scene->materialCache);
             }
 
-            scene->shadowPass = scene->renderer.createPass<gl::SpotShadowPass>("Shadow");
-            scene->geometryPass = scene->renderer.createPass<gl::GeometryPass>("Geometry");
-            scene->gridPass = scene->renderer.createPass<gl::GridPass>("Grid");
-            scene->axesPass = scene->renderer.createPass<gl::AxesPass>("Axes");
-            scene->presentPass = scene->renderer.createPass<gl::PresentPass>("Present");
-
+            scene->shadowPass = scene->path.addShadowPass<gl::SpotShadowPass>("Shadow");
             scene->shadowPass->setResolution(scene->textureCache, SHADOW_RESOLUTION, SHADOW_RESOLUTION);
 
-            const bool rendererReady = scene->renderer.initialize(*scene->renderResources);
+            auto* grid = scene->path.addOverlay<gl::GridPass>("Grid");
+            grid->setGridSize(1.0f);
+            grid->setFadeDistance(90.0f);
+            auto* axes = scene->path.addOverlay<gl::AxesPass>("Axes");
+            axes->setAxisLength(500.0f);
+            axes->setFadeDistance(90.0f);
 
-            scene->geometryPass->setOutputSize(scene->textureCache, 1280, 720);
-            scene->geometryPass->setClearColor(true, 0.02f, 0.02f, 0.04f, 1.0f);
-            scene->geometryPass->setClearDepth(true, 1.0f);
+            scene->path.setClearColor(0.02f, 0.02f, 0.04f, 1.0f);
+            scene->path.setTonemapEnabled(true);
+            scene->path.setGammaEnabled(true);
 
-            scene->gridPass->setTargetTextures(scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
-            scene->gridPass->setGridSize(1.0f);
-            scene->gridPass->setFadeDistance(90.0f);
-            scene->axesPass->setTargetTextures(scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
-            scene->axesPass->setAxisLength(500.0f);
-            scene->axesPass->setFadeDistance(90.0f);
-
-            scene->presentPass->setInput(scene->geometryPass->colorOutput());
-            scene->presentPass->setTonemapEnabled(true);
-            scene->presentPass->setGammaEnabled(true);
+            const bool pathReady = scene->path.initialize(*scene->renderResources, 1280, 720);
 
             scene->orbitCamera.distance = 22.0f;
             scene->orbitCamera.elevation = 0.60f;
@@ -195,13 +182,11 @@ int main()
                 return tex != nullptr && tex->isValid();
             };
 
-            scene->ready = rendererReady && scene->rockHandle.isValid() && scene->markerSphereHandle.isValid() &&
+            scene->ready = pathReady && scene->rockHandle.isValid() && scene->markerSphereHandle.isValid() &&
                            textureLoaded(scene->rockDiffuseHandle) && textureLoaded(scene->terrainDiffuseHandle) &&
                            scene->rockMaterial.isValid() && scene->floorMaterial.isValid() &&
                            scene->markerMaterials[0].isValid() && scene->markerMaterials[1].isValid() &&
-                           scene->markerMaterials[2].isValid() && scene->shadowPass != nullptr &&
-                           scene->geometryPass != nullptr && scene->gridPass != nullptr && scene->axesPass != nullptr &&
-                           scene->presentPass != nullptr && scene->geometryPass->colorOutput().isValid();
+                           scene->markerMaterials[2].isValid() && scene->shadowPass != nullptr;
 
             if (!scene->ready)
             {
@@ -222,22 +207,11 @@ int main()
             const int safeW = (width > 0) ? width : 1;
             const int safeH = (height > 0) ? height : 1;
 
-            if ((scene->geometryPass->outputWidth() != safeW || scene->geometryPass->outputHeight() != safeH) &&
-                (scene->lastAttemptedW != safeW || scene->lastAttemptedH != safeH))
+            if (scene->lastAttemptedW != safeW || scene->lastAttemptedH != safeH)
             {
                 scene->lastAttemptedW = safeW;
                 scene->lastAttemptedH = safeH;
-                scene->geometryPass->setOutputSize(scene->textureCache, safeW, safeH);
-                scene->gridPass->setTargetTextures(
-                    scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
-                scene->axesPass->setTargetTextures(
-                    scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
-                scene->presentPass->setInput(scene->geometryPass->colorOutput());
-            }
-
-            if (!scene->geometryPass->colorOutput().isValid())
-            {
-                return;
+                scene->path.setOutputSize(safeW, safeH);
             }
 
             const auto& funcs = gl::Context::current().functions();
@@ -252,7 +226,7 @@ int main()
             ambient.intensity = 0.10f;
             frame.ambientLight = ambient.toGpuData();
 
-            scene->geometryPass->clearQueue();
+            scene->path.geometryPass().clearQueue();
 
             scene->time += scene->clock.tick();
 
@@ -298,7 +272,7 @@ int main()
                     math::mat4Translate(t, px, py, pz);
                     math::mat4Mul(markerCmd.transform, t, s);
                 }
-                scene->geometryPass->submit(markerCmd);
+                scene->path.geometryPass().submit(markerCmd);
             }
 
             gfx::RenderCommand floorCmd;
@@ -311,7 +285,7 @@ int main()
                 math::mat4Translate(t, 0.0f, -2.15f, 0.0f);
                 math::mat4Mul(floorCmd.transform, t, s);
             }
-            scene->geometryPass->submit(floorCmd);
+            scene->path.geometryPass().submit(floorCmd);
 
             gfx::RenderCommand rockCmd;
             rockCmd.mesh = scene->rockHandle;
@@ -323,7 +297,7 @@ int main()
                 math::mat4Translate(t, 0.0f, ROCK_Y, 0.0f);
                 math::mat4Mul(rockCmd.transform, t, s);
             }
-            scene->geometryPass->submit(rockCmd);
+            scene->path.geometryPass().submit(rockCmd);
             scene->shadowPass->submit(rockCmd);
 
             frame.spotShadowCount = SPOT_COUNT;
@@ -333,8 +307,7 @@ int main()
                 frame.spotLightSpaceMatrices[static_cast<std::size_t>(i)] = scene->shadowPass->lightSpaceMatrix(i);
             }
 
-            scene->renderer.setFrameData(frame);
-            scene->renderer.render();
+            scene->path.render(frame);
         },
 
         // onShutdown

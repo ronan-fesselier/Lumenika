@@ -36,13 +36,8 @@ struct Scene
     gl::MaterialCache materialCache;
     std::optional<gl::RenderResources> renderResources;
 
-    gl::Renderer renderer;
+    gl::ForwardRenderPath path;
     gl::DirectionalShadowPass* shadowPass = nullptr;
-    gl::GeometryPass* geometryPass = nullptr;
-    gl::SkyboxPass* skyboxPass = nullptr;
-    gl::GridPass* gridPass = nullptr;
-    gl::AxesPass* axesPass = nullptr;
-    gl::PresentPass* presentPass = nullptr;
 
     gfx::MeshHandle cubeHandle;
     gfx::MeshHandle sphereHandle;
@@ -144,36 +139,23 @@ int main()
             scene->skyboxHandle =
                 scene->textureCubeCache.add(smp::loadEmbeddedTextureCube("skyboxes/fjords", true, FJORDS_FACE_NAMES));
 
-            scene->shadowPass = scene->renderer.createPass<gl::DirectionalShadowPass>("Shadow");
-            scene->geometryPass = scene->renderer.createPass<gl::GeometryPass>("Geometry");
-            scene->skyboxPass = scene->renderer.createPass<gl::SkyboxPass>("Skybox");
-            scene->gridPass = scene->renderer.createPass<gl::GridPass>("Grid");
-            scene->axesPass = scene->renderer.createPass<gl::AxesPass>("Axes");
-            scene->presentPass = scene->renderer.createPass<gl::PresentPass>("Present");
-
+            scene->shadowPass = scene->path.addShadowPass<gl::DirectionalShadowPass>("Shadow");
             scene->shadowPass->setResolution(scene->textureCache, SHADOW_RESOLUTION, SHADOW_RESOLUTION);
-            scene->geometryPass->setOutputSize(scene->textureCache, 1000, 700);
 
-            const bool rendererReady = scene->renderer.initialize(*scene->renderResources);
+            scene->path.setSkybox(scene->skyboxHandle);
 
-            scene->geometryPass->setClearColor(true, 0.1f, 0.1f, 0.1f, 1.0f);
-            scene->geometryPass->setClearDepth(true, 1.0f);
+            auto* grid = scene->path.addOverlay<gl::GridPass>("Grid");
+            grid->setGridSize(1.0f);
+            grid->setFadeDistance(60.0f);
+            auto* axes = scene->path.addOverlay<gl::AxesPass>("Axes");
+            axes->setAxisLength(1000.0f);
+            axes->setFadeDistance(60.0f);
 
-            scene->skyboxPass->setTargetTextures(
-                scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
-            scene->skyboxPass->setCubeMap(scene->skyboxHandle);
+            scene->path.setClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+            scene->path.setTonemapEnabled(true);
+            scene->path.setGammaEnabled(true);
 
-            scene->gridPass->setTargetTextures(scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
-            scene->gridPass->setGridSize(1.0f);
-            scene->gridPass->setFadeDistance(60.0f);
-
-            scene->axesPass->setTargetTextures(scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
-            scene->axesPass->setAxisLength(1000.0f);
-            scene->axesPass->setFadeDistance(60.0f);
-
-            scene->presentPass->setInput(scene->geometryPass->colorOutput());
-            scene->presentPass->setTonemapEnabled(true);
-            scene->presentPass->setGammaEnabled(true);
+            const bool pathReady = scene->path.initialize(*scene->renderResources, 1000, 700);
 
             scene->orbitCamera.distance = 5.0f;
             scene->orbitCamera.elevation = 0.4f;
@@ -183,14 +165,12 @@ int main()
                 return tex != nullptr && tex->isValid();
             };
 
-            scene->ready =
-                rendererReady && scene->cubeHandle.isValid() && scene->sphereHandle.isValid() &&
-                scene->planeHandle.isValid() && scene->skyboxHandle.isValid() && textureLoaded(scene->brickDiffuse) &&
-                textureLoaded(scene->brickNormal) && textureLoaded(scene->rockDiffuse) &&
-                textureLoaded(scene->rockNormal) && scene->cubeMaterial.isValid() && scene->sphereMaterial.isValid() &&
-                scene->groundMaterial.isValid() && scene->shadowPass != nullptr && scene->geometryPass != nullptr &&
-                scene->skyboxPass != nullptr && scene->gridPass != nullptr && scene->axesPass != nullptr &&
-                scene->presentPass != nullptr && scene->geometryPass->colorOutput().isValid();
+            scene->ready = pathReady && scene->cubeHandle.isValid() && scene->sphereHandle.isValid() &&
+                           scene->planeHandle.isValid() && scene->skyboxHandle.isValid() &&
+                           textureLoaded(scene->brickDiffuse) && textureLoaded(scene->brickNormal) &&
+                           textureLoaded(scene->rockDiffuse) && textureLoaded(scene->rockNormal) &&
+                           scene->cubeMaterial.isValid() && scene->sphereMaterial.isValid() &&
+                           scene->groundMaterial.isValid() && scene->shadowPass != nullptr;
 
             if (!scene->ready)
             {
@@ -211,24 +191,11 @@ int main()
             const int safeW = (width > 0) ? width : 1;
             const int safeH = (height > 0) ? height : 1;
 
-            if ((scene->geometryPass->outputWidth() != safeW || scene->geometryPass->outputHeight() != safeH) &&
-                (scene->lastAttemptedW != safeW || scene->lastAttemptedH != safeH))
+            if (scene->lastAttemptedW != safeW || scene->lastAttemptedH != safeH)
             {
                 scene->lastAttemptedW = safeW;
                 scene->lastAttemptedH = safeH;
-                scene->geometryPass->setOutputSize(scene->textureCache, safeW, safeH);
-                scene->skyboxPass->setTargetTextures(
-                    scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
-                scene->gridPass->setTargetTextures(
-                    scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
-                scene->axesPass->setTargetTextures(
-                    scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
-                scene->presentPass->setInput(scene->geometryPass->colorOutput());
-            }
-
-            if (!scene->geometryPass->colorOutput().isValid())
-            {
-                return;
+                scene->path.setOutputSize(safeW, safeH);
             }
 
             const auto& funcs = gl::Context::current().functions();
@@ -262,7 +229,7 @@ int main()
                 frame.directionalLightSpaceMatrix, lightSpaceMat.data(), sizeof(frame.directionalLightSpaceMatrix));
 
             scene->shadowPass->clearQueue();
-            scene->geometryPass->clearQueue();
+            scene->path.geometryPass().clearQueue();
 
             scene->time += scene->clock.tick();
 
@@ -276,14 +243,14 @@ int main()
                 math::mat4Translate(t, -1.5f, 0.5f, 0.0f);
                 math::mat4Mul(cubeCmd.transform, t, r);
             }
-            scene->geometryPass->submit(cubeCmd);
+            scene->path.geometryPass().submit(cubeCmd);
             scene->shadowPass->submit(cubeCmd);
 
             gfx::RenderCommand sphereCmd;
             sphereCmd.mesh = scene->sphereHandle;
             sphereCmd.material = scene->sphereMaterial;
             math::mat4Translate(sphereCmd.transform, 1.5f, 0.5f, 0.0f);
-            scene->geometryPass->submit(sphereCmd);
+            scene->path.geometryPass().submit(sphereCmd);
             scene->shadowPass->submit(sphereCmd);
 
             gfx::RenderCommand planeCmd;
@@ -296,11 +263,10 @@ int main()
                 math::mat4Translate(t, 0.0f, -1.0f, 0.0f);
                 math::mat4Mul(planeCmd.transform, t, s);
             }
-            scene->geometryPass->submit(planeCmd);
+            scene->path.geometryPass().submit(planeCmd);
             scene->shadowPass->submit(planeCmd);
 
-            scene->renderer.setFrameData(frame);
-            scene->renderer.render();
+            scene->path.render(frame);
         },
 
         // onShutdown

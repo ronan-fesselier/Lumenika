@@ -38,13 +38,9 @@ struct Scene
     gl::SamplerCache samplerCache;
     std::optional<gl::RenderResources> renderResources;
 
-    gl::Renderer renderer;
+    gl::ForwardRenderPath path;
     gl::DirectionalShadowPass* shadowPass = nullptr;
     gl::PointShadowPass* pointShadowPass = nullptr;
-    gl::GeometryPass* geometryPass = nullptr;
-    gl::GridPass* gridPass = nullptr;
-    gl::AxesPass* axesPass = nullptr;
-    gl::PresentPass* presentPass = nullptr;
 
     gfx::MeshHandle sphereMesh;
     gfx::MeshHandle cubeMesh;
@@ -208,32 +204,24 @@ int main()
                 scene->matOrb = desc.build(scene->shaderCache, scene->materialCache);
             }
 
-            scene->pointShadowPass = scene->renderer.createPass<gl::PointShadowPass>("PointShadow");
-            scene->shadowPass = scene->renderer.createPass<gl::DirectionalShadowPass>("Shadow");
-            scene->geometryPass = scene->renderer.createPass<gl::GeometryPass>("Geometry");
-            scene->gridPass = scene->renderer.createPass<gl::GridPass>("Grid");
-            scene->axesPass = scene->renderer.createPass<gl::AxesPass>("Axes");
-            scene->presentPass = scene->renderer.createPass<gl::PresentPass>("Present");
-
-            scene->shadowPass->setResolution(scene->textureCache, SHADOW_RESOLUTION, SHADOW_RESOLUTION);
+            scene->pointShadowPass = scene->path.addShadowPass<gl::PointShadowPass>("PointShadow");
             scene->pointShadowPass->setResolution(scene->textureCubeCache, POINT_SHADOW_RESOLUTION);
 
-            const bool rendererReady = scene->renderer.initialize(*scene->renderResources);
+            scene->shadowPass = scene->path.addShadowPass<gl::DirectionalShadowPass>("Shadow");
+            scene->shadowPass->setResolution(scene->textureCache, SHADOW_RESOLUTION, SHADOW_RESOLUTION);
 
-            scene->geometryPass->setOutputSize(scene->textureCache, 1280, 720);
-            scene->geometryPass->setClearColor(true, 0.08f, 0.09f, 0.12f, 1.0f);
-            scene->geometryPass->setClearDepth(true, 1.0f);
+            auto* grid = scene->path.addOverlay<gl::GridPass>("Grid");
+            grid->setGridSize(1.0f);
+            grid->setFadeDistance(60.0f);
+            auto* axes = scene->path.addOverlay<gl::AxesPass>("Axes");
+            axes->setAxisLength(300.0f);
+            axes->setFadeDistance(60.0f);
 
-            scene->gridPass->setGridSize(1.0f);
-            scene->gridPass->setFadeDistance(60.0f);
-            scene->axesPass->setAxisLength(300.0f);
-            scene->axesPass->setFadeDistance(60.0f);
-            scene->gridPass->setTargetTextures(scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
-            scene->axesPass->setTargetTextures(scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
+            scene->path.setClearColor(0.08f, 0.09f, 0.12f, 1.0f);
+            scene->path.setTonemapEnabled(true);
+            scene->path.setGammaEnabled(true);
 
-            scene->presentPass->setInput(scene->geometryPass->colorOutput());
-            scene->presentPass->setTonemapEnabled(true);
-            scene->presentPass->setGammaEnabled(true);
+            const bool pathReady = scene->path.initialize(*scene->renderResources, 1280, 720);
 
             scene->orbitCamera.distance = 16.0f;
             scene->orbitCamera.elevation = 0.45f;
@@ -244,14 +232,12 @@ int main()
                 return tex != nullptr && tex->isValid();
             };
 
-            scene->ready = rendererReady && scene->sphereMesh.isValid() && scene->cubeMesh.isValid() &&
+            scene->ready = pathReady && scene->sphereMesh.isValid() && scene->cubeMesh.isValid() &&
                            scene->planeMesh.isValid() && scene->matFlat.isValid() && scene->matDiffuse.isValid() &&
                            scene->matNormal.isValid() && scene->matShadow.isValid() && scene->matFloor.isValid() &&
                            scene->matCube.isValid() && scene->markerMat.isValid() && scene->matOrb.isValid() &&
                            textureLoaded(scene->terrainDiffuse) && scene->shadowPass != nullptr &&
-                           scene->pointShadowPass != nullptr && scene->geometryPass != nullptr &&
-                           scene->gridPass != nullptr && scene->axesPass != nullptr && scene->presentPass != nullptr &&
-                           scene->geometryPass->colorOutput().isValid();
+                           scene->pointShadowPass != nullptr;
 
             if (!scene->ready)
             {
@@ -272,22 +258,11 @@ int main()
             const int safeW = (width > 0) ? width : 1;
             const int safeH = (height > 0) ? height : 1;
 
-            if ((scene->geometryPass->outputWidth() != safeW || scene->geometryPass->outputHeight() != safeH) &&
-                (scene->lastAttemptedW != safeW || scene->lastAttemptedH != safeH))
+            if (scene->lastAttemptedW != safeW || scene->lastAttemptedH != safeH)
             {
                 scene->lastAttemptedW = safeW;
                 scene->lastAttemptedH = safeH;
-                scene->geometryPass->setOutputSize(scene->textureCache, safeW, safeH);
-                scene->gridPass->setTargetTextures(
-                    scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
-                scene->axesPass->setTargetTextures(
-                    scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
-                scene->presentPass->setInput(scene->geometryPass->colorOutput());
-            }
-
-            if (!scene->geometryPass->colorOutput().isValid())
-            {
-                return;
+                scene->path.setOutputSize(safeW, safeH);
             }
 
             const auto& funcs = gl::Context::current().functions();
@@ -309,7 +284,7 @@ int main()
             scene->pointShadowPass->addLight(orb);
 
             scene->shadowPass->clearQueue();
-            scene->geometryPass->clearQueue();
+            scene->path.geometryPass().clearQueue();
 
             // Floor
             {
@@ -321,7 +296,7 @@ int main()
                 math::mat4Scale(s, 16.0f, 1.0f, 10.0f);
                 math::mat4Translate(t, 0.0f, -1.0f, 0.0f);
                 math::mat4Mul(cmd.transform, t, s);
-                scene->geometryPass->submit(cmd);
+                scene->path.geometryPass().submit(cmd);
             }
 
             // Rotating occluder cube
@@ -334,7 +309,7 @@ int main()
                 math::mat4RotateY(r, scene->time * 0.9f);
                 math::mat4Translate(t, 4.5f, 2.2f, 0.0f);
                 math::mat4Mul(cmd.transform, t, r);
-                scene->geometryPass->submit(cmd);
+                scene->path.geometryPass().submit(cmd);
                 scene->shadowPass->submit(cmd);
                 scene->pointShadowPass->submit(cmd);
             }
@@ -350,7 +325,7 @@ int main()
                 cmd.mesh = scene->sphereMesh;
                 cmd.material = sphereMats[i];
                 math::mat4Translate(cmd.transform, SPHERE_X[i], 0.0f, 0.0f);
-                scene->geometryPass->submit(cmd);
+                scene->path.geometryPass().submit(cmd);
                 scene->shadowPass->submit(cmd);
                 scene->pointShadowPass->submit(cmd);
             }
@@ -365,7 +340,7 @@ int main()
                 math::mat4Scale(s, 0.18f, 0.18f, 0.18f);
                 math::mat4Translate(t, orbX, orbY, orbZ);
                 math::mat4Mul(cmd.transform, t, s);
-                scene->geometryPass->submit(cmd);
+                scene->path.geometryPass().submit(cmd);
             }
 
             // Unlit marker at approximate directional light origin
@@ -382,7 +357,7 @@ int main()
                 math::mat4Scale(s, 0.18f, 0.18f, 0.18f);
                 math::mat4Translate(t, mx, my, mz);
                 math::mat4Mul(cmd.transform, t, s);
-                scene->geometryPass->submit(cmd);
+                scene->path.geometryPass().submit(cmd);
             }
 
             gl::FrameData frame;
@@ -413,8 +388,7 @@ int main()
             frame.lights.clear();
             frame.lights.push_back(orb.toGpuData());
 
-            scene->renderer.setFrameData(frame);
-            scene->renderer.render();
+            scene->path.render(frame);
         },
 
         // onShutdown

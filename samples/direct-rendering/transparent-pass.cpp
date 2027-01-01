@@ -23,10 +23,8 @@ struct Scene
     gl::MaterialCache materialCache;
     std::optional<gl::RenderResources> renderResources;
 
-    gl::Renderer renderer;
-    gl::GeometryPass* geometryPass = nullptr;
+    gl::ForwardRenderPath path;
     gl::TransparentPass* transparentPass = nullptr;
-    gl::PresentPass* presentPass = nullptr;
 
     gfx::MeshHandle cubeHandle;
     gfx::MeshHandle sphereHandle;
@@ -121,32 +119,22 @@ int main()
                 scene->glassGreenMaterial = desc.build(*scene->renderResources);
             }
 
-            scene->geometryPass = scene->renderer.createPass<gl::GeometryPass>("Geometry");
-            scene->transparentPass = scene->renderer.createPass<gl::TransparentPass>("Transparent");
-            scene->presentPass = scene->renderer.createPass<gl::PresentPass>("Present");
-            const bool rendererReady = scene->renderer.initialize(*scene->renderResources);
+            scene->transparentPass = scene->path.enableTransparency<gl::TransparentPass>();
 
-            scene->geometryPass->setOutputSize(scene->textureCache, 800, 600);
-            scene->geometryPass->setClearColor(true, 0.08f, 0.10f, 0.14f, 1.0f);
-            scene->geometryPass->setClearDepth(true, 1.0f);
+            scene->path.setClearColor(0.08f, 0.10f, 0.14f, 1.0f);
+            scene->path.setTonemapEnabled(true);
+            scene->path.setGammaEnabled(true);
 
-            scene->transparentPass->setTargetTextures(
-                scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
-
-            scene->presentPass->setInput(scene->geometryPass->colorOutput());
-            scene->presentPass->setTonemapEnabled(true);
-            scene->presentPass->setGammaEnabled(true);
+            const bool pathReady = scene->path.initialize(*scene->renderResources, 800, 600);
 
             scene->orbitCamera.distance = 4.5f;
             scene->orbitCamera.target[1] = 0.25f;
 
-            scene->ready = rendererReady && scene->cubeHandle.isValid() && scene->sphereHandle.isValid() &&
-                           scene->planeHandle.isValid() &&
-                           scene->cubeMaterial.isValid() && scene->sphereMaterial.isValid() &&
-                           scene->planeMaterial.isValid() && scene->glassRedMaterial.isValid() &&
-                           scene->glassGreenMaterial.isValid() && scene->geometryPass != nullptr &&
-                           scene->transparentPass != nullptr && scene->presentPass != nullptr &&
-                           scene->geometryPass->colorOutput().isValid();
+            scene->ready = pathReady && scene->cubeHandle.isValid() && scene->sphereHandle.isValid() &&
+                           scene->planeHandle.isValid() && scene->cubeMaterial.isValid() &&
+                           scene->sphereMaterial.isValid() && scene->planeMaterial.isValid() &&
+                           scene->glassRedMaterial.isValid() && scene->glassGreenMaterial.isValid() &&
+                           scene->transparentPass != nullptr;
 
             if (!scene->ready)
             {
@@ -167,20 +155,11 @@ int main()
             const int safeW = (width > 0) ? width : 1;
             const int safeH = (height > 0) ? height : 1;
 
-            if ((scene->geometryPass->outputWidth() != safeW || scene->geometryPass->outputHeight() != safeH) &&
-                (scene->lastAttemptedW != safeW || scene->lastAttemptedH != safeH))
+            if (scene->lastAttemptedW != safeW || scene->lastAttemptedH != safeH)
             {
                 scene->lastAttemptedW = safeW;
                 scene->lastAttemptedH = safeH;
-                scene->geometryPass->setOutputSize(scene->textureCache, safeW, safeH);
-                scene->transparentPass->setTargetTextures(
-                    scene->geometryPass->colorOutput(), scene->geometryPass->depthOutput());
-                scene->presentPass->setInput(scene->geometryPass->colorOutput());
-            }
-
-            if (!scene->geometryPass->colorOutput().isValid())
-            {
-                return;
+                scene->path.setOutputSize(safeW, safeH);
             }
 
             const auto& funcs = gl::Context::current().functions();
@@ -203,7 +182,7 @@ int main()
             dirLight.intensity = 1.0f;
             frame.directionalLight = dirLight.toGpuData();
 
-            scene->geometryPass->clearQueue();
+            scene->path.geometryPass().clearQueue();
             scene->transparentPass->clearQueue();
 
             const float dt = scene->clock.tick();
@@ -219,7 +198,7 @@ int main()
                 math::mat4Translate(t, 0.0f, -1.15f, 0.0f);
                 math::mat4Mul(planeCmd.transform, t, s);
             }
-            scene->geometryPass->submit(planeCmd);
+            scene->path.geometryPass().submit(planeCmd);
 
             gfx::RenderCommand cubeCmd;
             cubeCmd.mesh = scene->cubeHandle;
@@ -231,13 +210,13 @@ int main()
                 math::mat4Translate(t, -1.6f, 0.0f, 0.0f);
                 math::mat4Mul(cubeCmd.transform, t, r);
             }
-            scene->geometryPass->submit(cubeCmd);
+            scene->path.geometryPass().submit(cubeCmd);
 
             gfx::RenderCommand sphereCmd;
             sphereCmd.mesh = scene->sphereHandle;
             sphereCmd.material = scene->sphereMaterial;
             math::mat4Translate(sphereCmd.transform, 1.6f, 0.05f, 0.0f);
-            scene->geometryPass->submit(sphereCmd);
+            scene->path.geometryPass().submit(sphereCmd);
 
             const float t = scene->angle * 1.3f;
             const float zA = 0.9f * std::sin(t);
@@ -270,8 +249,7 @@ int main()
             scene->transparentPass->setCameraPosition(
                 frame.camera.position[0], frame.camera.position[1], frame.camera.position[2]);
 
-            scene->renderer.setFrameData(frame);
-            scene->renderer.render();
+            scene->path.render(frame);
         },
 
         // onShutdown
