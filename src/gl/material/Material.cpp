@@ -170,6 +170,14 @@ namespace lmnk::gl
 
     void Material::setTexture(std::string_view name, gfx::Texture2DHandle handle)
     {
+        if (name == "uEnvMap")
+        {
+            std::fprintf(
+                stderr,
+                "[lumenika::gl] WARNING: Material::setTexture(): 'uEnvMap' is frame-global, bound by Renderer from "
+                "FrameData::envMap, not by Material::bind(). This call has no effect\n");
+            return;
+        }
         m_textures[std::string{ name }] = handle;
     }
 

@@ -53,6 +53,7 @@ namespace lmnk::gfx
         static constexpr unsigned int POINT_SHADOWMAP_BASE     = 4;  ///< Units 4-7  (up to PipelineLimits::MAX_POINT_SHADOWS)
         static constexpr unsigned int SPOT_SHADOWMAP_BASE      = 8;  ///< Units 8-11 (up to PipelineLimits::MAX_SPOT_SHADOWS)
         static constexpr unsigned int DIRECTIONAL_SHADOWMAP    = 12; ///< Directional shadow map
+        static constexpr unsigned int ENV_MAP                  = 13; ///< Frame-global environment cube map
 
         // Built-in material maps
         static constexpr unsigned int MATERIAL_SLOT_0          = 16; ///< Blinn-Phong: uDiffuseMap  / PBR: uBaseColorMap

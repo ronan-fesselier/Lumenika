@@ -34,6 +34,9 @@ namespace lmnk::gl
         bool hasPunctualLights = false;
         bool hasPunctualShadows = false;
 
+        /// \note Requires FrameData::hasEnvMap = true and FrameData::envMap to be set.
+        bool hasEnvMap = false;
+
         /**
          * \brief Builds a runtime Material from the descriptor.
          */

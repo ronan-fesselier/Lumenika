@@ -44,5 +44,9 @@ namespace lmnk::gl
         /// Point shadow cube maps, written by a PointShadowPass. Index order matches its addLight() calls.
         std::array<gfx::TextureCubeHandle, gfx::PipelineLimits::MAX_POINT_SHADOWS> pointShadowMaps = {};
         int pointShadowCount = 0;
+
+        /// Environment cube map sampled by materials declaring HAS_ENV_MAP, typically the active skybox.
+        gfx::TextureCubeHandle envMap = {};
+        bool hasEnvMap = false;
     };
 } // namespace lmnk::gl

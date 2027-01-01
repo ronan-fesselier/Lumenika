@@ -174,6 +174,14 @@ namespace lmnk::gl
                     tex->bind(gfx::TextureBindings::POINT_SHADOWMAP_BASE + static_cast<unsigned int>(i));
                 }
             }
+
+            if (frame.hasEnvMap)
+            {
+                if (const TextureCube* tex = m_resources->texturesCube.get(frame.envMap))
+                {
+                    tex->bind(gfx::TextureBindings::ENV_MAP);
+                }
+            }
         }
     }
 

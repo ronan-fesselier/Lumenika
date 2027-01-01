@@ -61,8 +61,8 @@
 ##### material
 
 - `Material`: high-level material combining shader, render state and named uniform/texture bindings, with std140-compatible `GpuData` packing (baseColor+alpha, specColor+shininess)
-- `ShaderFeature`: bitmask of optional shader capabilities (`HasDiffuseMap`/`HasNormalMap`/`HasSpecularMap`/`HasDirectionalShadow`/`HasPunctualLights`/`HasPunctualShadows`) used to select a compiled shader permutation
-- `BlinnPhongMaterial`: facade descriptor building a `Material` from diffuse/specular/shininess/alpha and optional texture maps, resolving and caching the matching shader permutation. `hasDirectionalShadow` enables sampling the directional shadow map, `hasPunctualLights` enables the spot/point lighting loop, `hasPunctualShadows` enables sampling the spot and point shadow maps `Renderer` binds automatically from `FrameData`
+- `ShaderFeature`: bitmask of optional shader capabilities (`HasDiffuseMap`/`HasNormalMap`/`HasSpecularMap`/`HasDirectionalShadow`/`HasPunctualLights`/`HasPunctualShadows`/`HasEnvMap`) used to select a compiled shader permutation
+- `BlinnPhongMaterial`: facade descriptor building a `Material` from diffuse/specular/shininess/alpha and optional texture maps, resolving and caching the matching shader permutation. `hasDirectionalShadow` enables sampling the directional shadow map, `hasPunctualLights` enables the spot/point lighting loop, `hasPunctualShadows` enables sampling the spot and point shadow maps `Renderer` binds automatically from `FrameData`, `hasEnvMap` enables Fresnel-Schlick reflection sampling the frame-global environment cube map
 - `UnlitMaterial`: facade descriptor building a constant-color `Material` with a single shared shader
 
 ##### mesh
@@ -77,7 +77,7 @@
 - `RenderPass`: GL intermediate base casting `gfx::RenderPass`'s opaque backend context to a typed `RenderResources&`
 - `ObjectBlock`: per-draw std140 UBO payload (model and normal matrices) bound at `gfx::UboBindings::OBJECT_BLOCK`
 - `GeometryPass`: owns its own `gfx::RenderQueue` (`submit()`/`clearQueue()`), resolves and draws each queued `gfx::RenderCommand`, uploading a fresh `ObjectBlock` per draw so materials shared across commands never clobber each other's transform.
-- `FrameData`: per-frame camera/ambient/directional light payloads, punctual lights array, and directional/spot/point shadow map references uploaded once by `Renderer`
+- `FrameData`: per-frame camera/ambient/directional light payloads, punctual lights array, directional/spot/point shadow map references, and an optional environment cube map reference, uploaded once by `Renderer`
 - `ShadowMatricesBlockData`: std140 layout packing the directional and spot light-space matrices plus active shadow counts, uploaded once per frame to the `ShadowMatricesBlock` UBO
 - `Renderer`: orchestrates an ordered list of `RenderPass`es, lazily initializing each pass and uploading `FrameData` once per frame (camera/ambient/directional UBOs, shadow matrices UBO, punctual lights SSBO, and automatic binding of active shadow map textures) before calling `begin()`/`execute()`/`end()` on every enabled pass
 - `PresentPass`: fullscreen present pass applying optional ACES filmic tonemapping and gamma correction to one input `Texture2DHandle`, using the embedded `fullscreen.vert`/`passes/present.frag` shaders

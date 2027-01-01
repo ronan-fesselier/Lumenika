@@ -111,6 +111,10 @@ namespace lmnk::gl
         {
             features |= ShaderFeature::HasPunctualShadows;
         }
+        if (hasEnvMap)
+        {
+            features |= ShaderFeature::HasEnvMap;
+        }
 
         const gfx::ShaderHandle shader = resolveShaderVariant(resources, features);
         if (!shader.isValid())

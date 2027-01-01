@@ -23,7 +23,8 @@ namespace lmnk::gl
         HasSpecularMap       = 1u << 2,
         HasDirectionalShadow = 1u << 3,
         HasPunctualLights    = 1u << 4,
-        HasPunctualShadows   = 1u << 5
+        HasPunctualShadows   = 1u << 5,
+        HasEnvMap            = 1u << 6
         // clang-format on
     };
 
@@ -92,6 +93,10 @@ namespace lmnk::gl
         if (has(features, ShaderFeature::HasPunctualShadows))
         {
             defines.push_back("HAS_PUNCTUAL_SHADOWS");
+        }
+        if (has(features, ShaderFeature::HasEnvMap))
+        {
+            defines.push_back("HAS_ENV_MAP");
         }
         return defines;
     }

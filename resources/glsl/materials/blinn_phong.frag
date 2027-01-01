@@ -51,6 +51,10 @@ layout(std140, binding = 2) uniform DirectionalLightBlock
     layout(binding = 18) uniform sampler2D uSpecularMap;
 #endif
 
+#ifdef HAS_ENV_MAP
+    layout(binding = 13) uniform samplerCube uEnvMap;
+#endif
+
 #if defined(HAS_DIRECTIONAL_SHADOW) || defined(HAS_PUNCTUAL_LIGHTS)
     layout(std140, binding = 3) uniform ShadowMatricesBlock
     {
@@ -334,6 +338,21 @@ void main()
         float dp = max(dot(N, Lp), 0.0);
         float sp = pow(max(dot(N, Hp), 0.0), material.specColor_shine.w) * step(0.0, dp);
         color += atten * lInt * lColor * (dp * diffuseColor + sp * specularColor);
+    }
+#endif
+
+#ifdef HAS_ENV_MAP
+    {
+        // Fresnel-Schlick approximation (Schlick 1994, "An Inexpensive BRDF Model for
+        // Physically-based Rendering")
+        vec3 R = reflect(-V, N);
+        vec3 envColor = texture(uEnvMap, R).rgb;
+
+        vec3 F0 = clamp(specularColor, vec3(0.0), vec3(1.0));
+        float cosTheta = clamp(dot(N, V), 0.0, 1.0);
+        vec3 F = clamp(F0 + (vec3(1.0) - F0) * pow(1.0 - cosTheta, 5.0), vec3(0.0), vec3(1.0));
+
+        color = mix(color, envColor, F);
     }
 #endif
 
