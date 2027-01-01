@@ -192,6 +192,7 @@
 - `direct-rendering/postprocess-pass`: cube/sphere/floor drawn via `GeometryPass`, chained through `PostProcessPass` into `PresentPass`, left click cycles between three fullscreen effects (neutral gamma-only, monochrome + scanlines, chromatic aberration + film grain + vignette)
 - `direct-rendering/skybox-pass`: brick cube/sphere and a rocky terrain ground plane with directional shadow mapping via `DirectionalShadowPass`, composited against a `SkyboxPass` cube map background with `GridPass`/`AxesPass` overlays, presented through `PresentPass` with ACES tonemap and gamma correction
 - `direct-rendering/wboit-pass`: one opaque cube and three overlapping alpha-blended spheres (red/green/blue) rendered without CPU sorting via `WboitPass`, with `GridPass`/`AxesPass` overlays
+- `direct-rendering/environment-pass`: a near-mirror sphere (`BlinnPhongMaterial::hasEnvMap`) reflecting the active `SkyboxPass` cube map via Fresnel-Schlick
 
 ### Changed
 
