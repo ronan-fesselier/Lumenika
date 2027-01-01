@@ -90,6 +90,7 @@
 - `PostProcessPass`: generic fullscreen post-processing pass compiling a caller-supplied fragment shader against the shared `fullscreen.vert`, with `setEffectSource()`/`setUniformFloat()`/`setUniformVec3()` and its own color render target
 - `SkyboxPass`: draws a cube map background behind opaque geometry, sharing `GeometryPass`'s color/depth render target like `GridPass`/`AxesPass`
 - `WboitPass`: weighted blended order-independent transparency pass, accumulating lit color and coverage into two MRT render targets (depth-tested against `GeometryPass`'s depth, no depth write) without CPU sorting, then compositing the result into the target color texture with a fullscreen pass
+- `ForwardRenderPath`: fluent configuration facade chaining Shadow/Geometry/Skybox/Transparent/Overlays/PostProcess/Present over a `Renderer`, with `addShadowPass<T>()`/`setSkybox()`/`enableTransparency<T>()`/`addOverlay<T>()`/`setPostProcess()` and a generic `get<T>(name)` pass accessor. Passes are constructed immediately but only registered with the `Renderer` by `initialize()`, in this canonical order, regardless of configuration call order
 
 ##### resources
 

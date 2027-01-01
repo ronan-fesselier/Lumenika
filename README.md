@@ -79,7 +79,7 @@ lumenika/
 │   │   ├── material/             # High-level material (shader, render state, uniform/texture bindings), BlinnPhongMaterial/UnlitMaterial facades, ShaderFeature permutations
 │   │   ├── mesh/                 # GPU-side mesh wrapper (VAO/VBO/EBO setup, instance attribute streams)
 │   │   ├── resources/            # Handle-keyed caches for GL resources (samplers, meshes, shaders, textures, materials)
-│   │   └── pipeline/             # Framebuffer/render target wrapper, RenderState application, RenderResources bundle, RenderPass/GeometryPass/PresentPass/PostProcessPass/SkyboxPass/GridPass/AxesPass/TransparentPass/WboitPass/DirectionalShadowPass/SpotShadowPass/PointShadowPass, Renderer/FrameData
+│   │   └── pipeline/             # Render passes (geometry, shadows, transparency, skybox, post-process, present), Renderer/FrameData, ForwardRenderPath configuration facade
 │   ├── math/
 │   │   ├── Math.h                # Math umbrella header
 │   │   ├── Mat3.h                # 3x3 matrix helpers and inverse-transpose normal matrix
