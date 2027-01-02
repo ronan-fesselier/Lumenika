@@ -8,7 +8,7 @@
 #include "lumenika/gfx/pipeline/RenderState.h"
 #include "lumenika/gfx/resources/Handle.h"
 #include "lumenika/gfx/shaders/Uniforms.h"
-#include "lumenika/gl/core/buffers/UniformBuffer.h"
+#include "lumenika/gl/core/buffers/Buffer.h"
 
 #include <GlExport.h>
 
@@ -18,7 +18,9 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <unordered_map>
+#include <vector>
 
 namespace lmnk::gl
 {
@@ -195,20 +197,18 @@ namespace lmnk::gl
         LUMENIKA_GL_API void clearTextures();
 
         /**
-         * \brief Sets the MaterialBlock UBO data
+         * \brief Sets the MaterialBlock UBO data from any material-specific payload type.
          *
-         * The block is uploaded and bound at the next call to bind().
+         * The block is uploaded and bound at the next call to bind(). Each call may use a
+         * different T, the underlying storage is reallocated automatically if the byte size changes.
          * \param block Material parameters to upload.
          */
-        LUMENIKA_GL_API void setMaterialBlock(const GpuData& block);
-
-        /**
-         * \brief Returns the MaterialBlock data if set, or nullptr.
-         * \return Pointer to stored GpuData when set, otherwise nullptr.
-         */
-        [[nodiscard]] const GpuData* materialBlock() const noexcept
+        template <typename T>
+        void setMaterialBlock(const T& block)
         {
-            return m_materialBlock.has_value() ? &m_materialBlock.value() : nullptr;
+            static_assert(std::is_trivially_copyable_v<T>, "setMaterialBlock<T>() requires T to be trivially copyable");
+            static_assert(std::is_standard_layout_v<T>, "setMaterialBlock<T>() requires T to be standard layout");
+            setMaterialBlockBytes(&block, sizeof(T));
         }
 
         /**
@@ -248,13 +248,15 @@ namespace lmnk::gl
             std::size_t operator()(const std::string& s) const noexcept { return std::hash<std::string>{}(s); }
         };
 
+        LUMENIKA_GL_API void setMaterialBlockBytes(const void* data, std::size_t size);
+
         gfx::ShaderHandle m_shader;
         gfx::RenderState m_state;
         std::unordered_map<std::string, gfx::Uniform, StringHash, std::equal_to<>> m_uniforms;
         std::map<std::string, gfx::Texture2DHandle, std::less<>> m_textures;
 
-        std::optional<GpuData> m_materialBlock;
-        std::optional<UniformBuffer<GpuData>> m_materialBlockUbo;
+        std::vector<std::byte> m_materialBlockBytes;
+        std::optional<Buffer> m_materialBlockBuffer;
         bool m_materialBlockDirty = true;
     };
 } // namespace lmnk::gl

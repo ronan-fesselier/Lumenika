@@ -1,6 +1,7 @@
 #include "lumenika/gl/material/Material.h"
 
 #include "lumenika/gfx/pipeline/Bindings.h"
+#include "lumenika/gl/core/Context.h"
 #include "lumenika/gl/core/shaders/ShaderProgram.h"
 #include "lumenika/gl/core/textures/Texture2D.h"
 #include "lumenika/gl/pipeline/RenderState.h"
@@ -199,9 +200,32 @@ namespace lmnk::gl
         m_textures.clear();
     }
 
-    void Material::setMaterialBlock(const GpuData& block)
+    void Material::setMaterialBlockBytes(const void* data, std::size_t size)
     {
-        m_materialBlock = block;
+        if (size == 0)
+        {
+            m_materialBlockBytes.clear();
+            m_materialBlockDirty = true;
+            return;
+        }
+        if (!data)
+        {
+            std::fprintf(stderr, "[lumenika::gl] WARNING: Material::setMaterialBlock(): null data, ignored\n");
+            return;
+        }
+        if (size > static_cast<std::size_t>(Context::current().maxUniformBlockSize()))
+        {
+            std::fprintf(
+                stderr,
+                "[lumenika::gl] WARNING: Material::setMaterialBlock(): size %zu exceeds "
+                "GL_MAX_UNIFORM_BLOCK_SIZE (%d), ignored\n",
+                size,
+                Context::current().maxUniformBlockSize());
+            return;
+        }
+
+        const auto* bytes = static_cast<const std::byte*>(data);
+        m_materialBlockBytes.assign(bytes, bytes + size);
         m_materialBlockDirty = true;
     }
 
@@ -220,22 +244,30 @@ namespace lmnk::gl
         shader->bind();
         applyRenderState(m_state);
 
-        // Lazily materialize defaults here so bind() always has a valid UBO to upload
-        if (!m_materialBlock.has_value())
+        if (m_materialBlockBytes.empty())
         {
-            m_materialBlock = GpuData{};
+            std::fprintf(
+                stderr,
+                "[lumenika::gl] WARNING: Material::bind(): no MaterialBlock set, shader may read a stale UBO at "
+                "binding %u\n",
+                gfx::UboBindings::MATERIAL_BLOCK);
         }
-
-        if (!m_materialBlockUbo.has_value())
+        else
         {
-            m_materialBlockUbo.emplace();
+            if (!m_materialBlockBuffer.has_value() || m_materialBlockBuffer->size() != m_materialBlockBytes.size())
+            {
+                m_materialBlockBuffer.emplace(Buffer::Target::UniformBuffer);
+                m_materialBlockBuffer->setData(
+                    m_materialBlockBytes.data(), m_materialBlockBytes.size(), Buffer::Usage::DynamicDraw);
+                m_materialBlockDirty = false;
+            }
+            else if (m_materialBlockDirty)
+            {
+                m_materialBlockBuffer->setSubData(m_materialBlockBytes.data(), 0, m_materialBlockBytes.size());
+                m_materialBlockDirty = false;
+            }
+            m_materialBlockBuffer->bind(gfx::UboBindings::MATERIAL_BLOCK);
         }
-        if (m_materialBlockDirty)
-        {
-            m_materialBlockUbo->upload(*m_materialBlock);
-            m_materialBlockDirty = false;
-        }
-        m_materialBlockUbo->bind(gfx::UboBindings::MATERIAL_BLOCK);
 
         for (const auto& [name, uniform] : m_uniforms)
         {
