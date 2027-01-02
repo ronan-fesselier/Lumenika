@@ -197,6 +197,7 @@
 - `direct-rendering/wboit-pass`: one opaque cube and three overlapping alpha-blended spheres (red/green/blue) rendered without CPU sorting via `WboitPass`, with `GridPass`/`AxesPass` overlays, wired through `ForwardRenderPath`
 - `direct-rendering/environment-pass`: a near-mirror sphere (`BlinnPhongMaterial::hasEnvMap`) reflecting the active `SkyboxPass` cube map via Fresnel-Schlick, wired through `ForwardRenderPath`
 - `direct-rendering/forward-render-path`: directional-shadowed cube/floor, a `WboitPass` glass sphere, skybox background and grayscale post-process, all wired through `ForwardRenderPath` instead of manual `createPass<T>()` calls
+- `direct-rendering/pbr-minimal`: two rusty metal spheres (`PbrMaterial` with packed ARM texture maps) against a `SkyboxPass` cube map background with Fresnel-Schlick reflections, `GridPass`/`AxesPass` overlays, wired through `ForwardRenderPath`
 
 ### Changed
 

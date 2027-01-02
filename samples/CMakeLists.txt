@@ -208,6 +208,32 @@ lumenika_download_assets(
         b37dfff29fff10a219bfe73886940625df63b345289ea6b71ec5f6ddadc8adcb
 )
 
+lumenika_download_assets(
+    DIR      "${CMAKE_CURRENT_SOURCE_DIR}/app/resources/textures/rusty_metal_04_1k"
+    BASE_URL "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_04"
+    FILES
+        rusty_metal_04_diff_1k.jpg
+        rusty_metal_04_nor_gl_1k.jpg
+        rusty_metal_04_arm_1k.jpg
+    HASHES
+        37c6757c5b6b2229f61423c7e5013f970e4dafb48070d35f53ed6d08958ed288
+        9c432bee334e65e73ff0b20676dd3f0efbed3f91d261a13dc03b9c8c1a4f4eec
+        b040e35ed5e885d04b465761782a5d0ebd241175f562821f8fba35a12dccb789
+)
+
+lumenika_download_assets(
+    DIR      "${CMAKE_CURRENT_SOURCE_DIR}/app/resources/textures/rusty_metal_grid_1k"
+    BASE_URL "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_grid"
+    FILES
+        rusty_metal_grid_diff_1k.jpg
+        rusty_metal_grid_nor_gl_1k.jpg
+        rusty_metal_grid_arm_1k.jpg
+    HASHES
+        c98f16ed7a712922c80f5cf1c385eb3188c155b187256e531f6146d6a535f779
+        65b91710af67c8fc45f6852583cd8d685ebebbe75a82a1cc723e8f4b6bb55ef8
+        af6e597bc8c810d3fa460e7c7d6fb3f423c0581abc3c375adc30d354a46b3cdb
+)
+
 lumenika_embed_resources(
     TARGET          lumenika-samples-common
     RESOURCE_DIR    ${CMAKE_CURRENT_SOURCE_DIR}/app/resources/textures
