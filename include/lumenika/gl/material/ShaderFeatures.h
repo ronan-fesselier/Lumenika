@@ -17,14 +17,17 @@ namespace lmnk::gl
     enum class ShaderFeature : std::uint32_t
     {
         // clang-format off
-        None                 = 0,
-        HasDiffuseMap        = 1u << 0,
-        HasNormalMap         = 1u << 1,
-        HasSpecularMap       = 1u << 2,
-        HasDirectionalShadow = 1u << 3,
-        HasPunctualLights    = 1u << 4,
-        HasPunctualShadows   = 1u << 5,
-        HasEnvMap            = 1u << 6
+        None                    = 0,
+        HasDiffuseMap           = 1u << 0,
+        HasNormalMap            = 1u << 1,
+        HasSpecularMap          = 1u << 2,
+        HasDirectionalShadow    = 1u << 3,
+        HasPunctualLights       = 1u << 4,
+        HasPunctualShadows      = 1u << 5,
+        HasEnvMap               = 1u << 6,
+        HasBaseColorMap         = 1u << 7,
+        HasMetallicRoughnessMap = 1u << 8,
+        HasArmMap               = 1u << 9
         // clang-format on
     };
 
@@ -97,6 +100,18 @@ namespace lmnk::gl
         if (has(features, ShaderFeature::HasEnvMap))
         {
             defines.push_back("HAS_ENV_MAP");
+        }
+        if (has(features, ShaderFeature::HasBaseColorMap))
+        {
+            defines.push_back("HAS_BASE_COLOR_MAP");
+        }
+        if (has(features, ShaderFeature::HasMetallicRoughnessMap))
+        {
+            defines.push_back("HAS_METALLIC_ROUGHNESS_MAP");
+        }
+        if (has(features, ShaderFeature::HasArmMap))
+        {
+            defines.push_back("HAS_ARM_MAP");
         }
         return defines;
     }

@@ -61,9 +61,10 @@
 ##### material
 
 - `Material`: high-level material combining shader, render state and named uniform/texture bindings, with a generic `setMaterialBlock<T>()` uploading any std140-compatible per-material type (e.g. `BlinnPhongMaterial::Block`)
-- `ShaderFeature`: bitmask of optional shader capabilities (`HasDiffuseMap`/`HasNormalMap`/`HasSpecularMap`/`HasDirectionalShadow`/`HasPunctualLights`/`HasPunctualShadows`/`HasEnvMap`) used to select a compiled shader permutation
+- `ShaderFeature`: bitmask of optional shader capabilities (`HasDiffuseMap`/`HasNormalMap`/`HasSpecularMap`/`HasDirectionalShadow`/`HasPunctualLights`/`HasPunctualShadows`/`HasEnvMap`/`HasBaseColorMap`/`HasMetallicRoughnessMap`/`HasArmMap`) used to select a compiled shader permutation
 - `BlinnPhongMaterial`: facade descriptor building a `Material` from diffuse/specular/shininess/alpha and optional texture maps, resolving and caching the matching shader permutation. `hasDirectionalShadow` enables sampling the directional shadow map, `hasPunctualLights` enables the spot/point lighting loop, `hasPunctualShadows` enables sampling the spot and point shadow maps `Renderer` binds automatically from `FrameData`, `hasEnvMap` enables Fresnel-Schlick reflection sampling the frame-global environment cube map
 - `UnlitMaterial`: facade descriptor building a constant-color `Material` with a single shared shader
+- `PbrMaterial`: facade descriptor building a `Material` with a metallic-roughness Cook-Torrance BRDF (GGX distribution, Smith-Schlick-GGX geometry, Fresnel-Schlick) from albedo/metallic/roughness/ao/emissive and optional base color/normal/metallic-roughness texture maps, sharing the same `hasDirectionalShadow`/`hasPunctualLights`/`hasPunctualShadows`/`hasEnvMap` lighting and shadow infrastructure as `BlinnPhongMaterial`. `armMap` accepts a packed occlusion/roughness/metallic texture, taking priority over `metallicRoughnessMap` when set
 
 ##### mesh
 
@@ -137,6 +138,7 @@
 - `gl/core/tests_Sampler`: validates magnification filter rejection guard
 
 - `gl/material/tests_Material`: material state, texture bindings, move semantics, and BlinnPhongMaterial::Block std140 layout/offsets and defaults
+- `gl/material/tests_Pbr`: PbrMaterial::Block std140 layout/offsets and defaults
 
 - `gl/mesh/tests_Mesh`: validates Mesh::create() rejection guards and move semantics
 

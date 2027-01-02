@@ -22,6 +22,7 @@
 
 #include "material/BlinnPhong.h"
 #include "material/Material.h"
+#include "material/Pbr.h"
 #include "material/ShaderFeatures.h"
 #include "material/Unlit.h"
 

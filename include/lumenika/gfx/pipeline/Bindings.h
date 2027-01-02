@@ -59,6 +59,7 @@ namespace lmnk::gfx
         static constexpr unsigned int MATERIAL_SLOT_0          = 16; ///< Blinn-Phong: uDiffuseMap  / PBR: uBaseColorMap
         static constexpr unsigned int MATERIAL_SLOT_1          = 17; ///< All:         uNormalMap
         static constexpr unsigned int MATERIAL_SLOT_2          = 18; ///< Blinn-Phong: uSpecularMap / PBR: uMetallicRoughnessMap
+        static constexpr unsigned int MATERIAL_SLOT_3          = 19; ///< PBR: uArmMap (packed occlusion/roughness/metallic)
 
         // User/custom sampler sandbox
         static constexpr unsigned int USER_MATERIAL_FIRST_UNIT = 22; ///< First texture unit for user/custom samplers

@@ -32,7 +32,7 @@ namespace lmnk::gl
 
         std::optional<GLuint> reservedMaterialUnit(std::string_view name) noexcept
         {
-            if (name == "uDiffuseMap")
+            if (name == "uDiffuseMap" || name == "uBaseColorMap")
             {
                 return gfx::TextureBindings::MATERIAL_SLOT_0;
             }
@@ -40,9 +40,13 @@ namespace lmnk::gl
             {
                 return gfx::TextureBindings::MATERIAL_SLOT_1;
             }
-            if (name == "uSpecularMap")
+            if (name == "uSpecularMap" || name == "uMetallicRoughnessMap")
             {
                 return gfx::TextureBindings::MATERIAL_SLOT_2;
+            }
+            if (name == "uArmMap")
+            {
+                return gfx::TextureBindings::MATERIAL_SLOT_3;
             }
             return std::nullopt;
         }
