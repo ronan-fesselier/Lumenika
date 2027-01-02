@@ -146,7 +146,7 @@ namespace lmnk::gl
 
         mat.setRenderState((clampedAlpha < 1.0f) ? gfx::RenderState::transparent() : gfx::RenderState::opaque());
 
-        Material::GpuData block;
+        BlinnPhongMaterial::Block block;
         block.baseColorAlpha[0] = diffuseColor[0];
         block.baseColorAlpha[1] = diffuseColor[1];
         block.baseColorAlpha[2] = diffuseColor[2];

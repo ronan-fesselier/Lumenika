@@ -214,7 +214,7 @@ int main()
                 mat->setTexture("uNormalMap", scene->toyboxNormalHandle);
                 mat->setUniform("uHasDiffuse", 1);
                 mat->setUniform("uHasNormal", 1);
-                gl::Material::GpuData block;
+                gl::BlinnPhongMaterial::Block block;
                 block.specColorShine[3] = 8.f;
                 mat->setMaterialBlock(block);
             }
@@ -227,7 +227,7 @@ int main()
                 mat->setTexture("uNormalMap", scene->brickNormalHandle);
                 mat->setUniform("uHasDiffuse", 1);
                 mat->setUniform("uHasNormal", 1);
-                gl::Material::GpuData block;
+                gl::BlinnPhongMaterial::Block block;
                 block.specColorShine[3] = 32.f;
                 mat->setMaterialBlock(block);
             }
@@ -240,7 +240,7 @@ int main()
             {
                 mat->setUniform("uHasDiffuse", 0);
                 mat->setUniform("uHasNormal", 0);
-                gl::Material::GpuData block;
+                gl::BlinnPhongMaterial::Block block;
                 block.baseColorAlpha[0] = 1.0f; // bright red
                 block.baseColorAlpha[1] = 0.25f;
                 block.baseColorAlpha[2] = 0.25f;

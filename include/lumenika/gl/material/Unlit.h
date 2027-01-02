@@ -10,6 +10,8 @@
 
 #include <GlExport.h>
 
+#include <cstddef>
+
 namespace lmnk::gl
 {
     class ShaderCache;
@@ -21,6 +23,14 @@ namespace lmnk::gl
      */
     struct UnlitMaterial
     {
+        /**
+         * \brief std140-compatible payload uploaded to MaterialBlock.
+         */
+        struct Block
+        {
+            float baseColorAlpha[4] = { 1.f, 1.f, 1.f, 1.f }; ///< rgb = base color, a = alpha
+        };
+
         gfx::UniformVec3 color = { 1.f, 1.f, 1.f };
         float alpha = 1.f;
         gfx::Texture2DHandle diffuseMap = {};
@@ -35,4 +45,7 @@ namespace lmnk::gl
          */
         LUMENIKA_GL_API void apply(Material& mat) const;
     };
+
+    static_assert(offsetof(UnlitMaterial::Block, baseColorAlpha) == 0);
+    static_assert(sizeof(UnlitMaterial::Block) == 16);
 } // namespace lmnk::gl

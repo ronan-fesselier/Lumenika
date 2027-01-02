@@ -24,7 +24,7 @@ namespace lmnk::gfx
         static constexpr unsigned int OBJECT_BLOCK             = 8;  ///< Per-draw model/normal matrix block
 
         // Per-material
-        static constexpr unsigned int MATERIAL_BLOCK           = 16; ///< Material::GpuData (base color, specular, shininess)
+        static constexpr unsigned int MATERIAL_BLOCK           = 16; ///< Per-material block, layout defined by the active material type (e.g. gl::BlinnPhongMaterial::Block)
     };
 
     /**

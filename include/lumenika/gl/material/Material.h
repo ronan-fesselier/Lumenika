@@ -34,19 +34,6 @@ namespace lmnk::gl
     {
     public:
         /**
-         * \brief std140-compatible material payload uploaded to the MaterialBlock uniform buffer.
-         */
-        struct GpuData
-        {
-            float baseColorAlpha[4] = { 1.f, 1.f, 1.f, 1.f };  ///< rgb = diffuse/base color, a = alpha
-            float specColorShine[4] = { 1.f, 1.f, 1.f, 32.f }; ///< rgb = specular color    , w = shininess
-        };
-
-        static_assert(offsetof(GpuData, baseColorAlpha) == 0);
-        static_assert(offsetof(GpuData, specColorShine) == 16);
-        static_assert(sizeof(GpuData) == 32);
-
-        /**
          * \brief Creates a material bound to a shader and an initial render state.
          * \param shader Shader handle used by the material.
          * \param state Initial render state applied when binding the material.

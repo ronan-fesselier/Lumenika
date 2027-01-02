@@ -60,7 +60,7 @@
 
 ##### material
 
-- `Material`: high-level material combining shader, render state and named uniform/texture bindings, with std140-compatible `GpuData` packing (baseColor+alpha, specColor+shininess)
+- `Material`: high-level material combining shader, render state and named uniform/texture bindings, with a generic `setMaterialBlock<T>()` uploading any std140-compatible per-material type (e.g. `BlinnPhongMaterial::Block`)
 - `ShaderFeature`: bitmask of optional shader capabilities (`HasDiffuseMap`/`HasNormalMap`/`HasSpecularMap`/`HasDirectionalShadow`/`HasPunctualLights`/`HasPunctualShadows`/`HasEnvMap`) used to select a compiled shader permutation
 - `BlinnPhongMaterial`: facade descriptor building a `Material` from diffuse/specular/shininess/alpha and optional texture maps, resolving and caching the matching shader permutation. `hasDirectionalShadow` enables sampling the directional shadow map, `hasPunctualLights` enables the spot/point lighting loop, `hasPunctualShadows` enables sampling the spot and point shadow maps `Renderer` binds automatically from `FrameData`, `hasEnvMap` enables Fresnel-Schlick reflection sampling the frame-global environment cube map
 - `UnlitMaterial`: facade descriptor building a constant-color `Material` with a single shared shader
@@ -136,7 +136,7 @@
 - `gl/core/tests_TextureCube`: validates non-square face rejection and unsupported upload format guards
 - `gl/core/tests_Sampler`: validates magnification filter rejection guard
 
-- `gl/material/tests_Material`: material state, texture bindings, move semantics, and Material::GpuData std140 layout/offsets and defaults
+- `gl/material/tests_Material`: material state, texture bindings, move semantics, and BlinnPhongMaterial::Block std140 layout/offsets and defaults
 
 - `gl/mesh/tests_Mesh`: validates Mesh::create() rejection guards and move semantics
 

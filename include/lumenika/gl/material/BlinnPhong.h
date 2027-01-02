@@ -10,6 +10,8 @@
 
 #include <GlExport.h>
 
+#include <cstddef>
+
 namespace lmnk::gl
 {
     struct RenderResources;
@@ -20,6 +22,15 @@ namespace lmnk::gl
      */
     struct BlinnPhongMaterial
     {
+        /**
+         * \brief std140-compatible payload uploaded to MaterialBlock.
+         */
+        struct Block
+        {
+            float baseColorAlpha[4] = { 1.f, 1.f, 1.f, 1.f };  ///< rgb = diffuse/base color, a = alpha
+            float specColorShine[4] = { 1.f, 1.f, 1.f, 32.f }; ///< rgb = specular color    , w = shininess
+        };
+
         gfx::UniformVec3 diffuseColor = { 1.f, 1.f, 1.f };
         gfx::UniformVec3 specularColor = { 1.f, 1.f, 1.f };
 
@@ -47,4 +58,8 @@ namespace lmnk::gl
          */
         LUMENIKA_GL_API void apply(Material& mat) const;
     };
+
+    static_assert(offsetof(BlinnPhongMaterial::Block, baseColorAlpha) == 0);
+    static_assert(offsetof(BlinnPhongMaterial::Block, specColorShine) == 16);
+    static_assert(sizeof(BlinnPhongMaterial::Block) == 32);
 } // namespace lmnk::gl

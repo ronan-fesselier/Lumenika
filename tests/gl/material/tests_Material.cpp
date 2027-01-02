@@ -1,8 +1,11 @@
 #include <doctest/doctest.h>
 
+#include <lumenika/gl/material/BlinnPhong.h>
 #include <lumenika/gl/material/Material.h>
 #include <lumenika/gfx/pipeline/RenderState.h>
 #include <lumenika/gfx/resources/Handle.h>
+
+#include <cstddef>
 
 using namespace lmnk::gl;
 using namespace lmnk::gfx;
@@ -16,23 +19,23 @@ namespace
     }
 } // namespace
 
-TEST_SUITE("Material::GpuData")
+TEST_SUITE("BlinnPhongMaterial::Block")
 {
     TEST_CASE("Size matches std140 expectation (32 bytes)")
     {
-        CHECK(sizeof(Material::GpuData) == 32);
+        CHECK(sizeof(BlinnPhongMaterial::Block) == 32);
     }
 
     TEST_CASE("Layout offsets and alignment match std140 expectations")
     {
-        CHECK(alignof(Material::GpuData) >= alignof(float));
-        CHECK(offsetof(Material::GpuData, baseColorAlpha) == 0);
-        CHECK(offsetof(Material::GpuData, specColorShine) == 16);
+        CHECK(alignof(BlinnPhongMaterial::Block) >= alignof(float));
+        CHECK(offsetof(BlinnPhongMaterial::Block, baseColorAlpha) == 0);
+        CHECK(offsetof(BlinnPhongMaterial::Block, specColorShine) == 16);
     }
 
     TEST_CASE("Default base color is white, alpha 1")
     {
-        Material::GpuData block;
+        BlinnPhongMaterial::Block block;
         CHECK(block.baseColorAlpha[0] == doctest::Approx(1.f));
         CHECK(block.baseColorAlpha[1] == doctest::Approx(1.f));
         CHECK(block.baseColorAlpha[2] == doctest::Approx(1.f));
@@ -41,7 +44,7 @@ TEST_SUITE("Material::GpuData")
 
     TEST_CASE("Default specular color is white, shininess 32")
     {
-        Material::GpuData block;
+        BlinnPhongMaterial::Block block;
         CHECK(block.specColorShine[0] == doctest::Approx(1.f));
         CHECK(block.specColorShine[1] == doctest::Approx(1.f));
         CHECK(block.specColorShine[2] == doctest::Approx(1.f));
